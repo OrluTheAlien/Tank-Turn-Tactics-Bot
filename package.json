@@ -1,0 +1,28 @@
+{
+  "name": "tank-turn-tactics-bot",
+  "version": "1.0.0",
+  "description": "",
+  "homepage": "https://github.com/OrluTheAlien/Tank-Turn-Tactics-Bot#readme",
+  "bugs": {
+    "url": "https://github.com/OrluTheAlien/Tank-Turn-Tactics-Bot/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OrluTheAlien/Tank-Turn-Tactics-Bot.git"
+  },
+  "license": "ISC",
+  "author": "OrluTheAlien",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "test"
+  },
+  "keywords": [],
+  "dependencies": {
+    "discord.js": "^14.28.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.15.0"
+  }
+}
