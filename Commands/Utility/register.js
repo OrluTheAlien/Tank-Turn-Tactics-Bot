@@ -6,8 +6,7 @@ module.exports = {
         const emoji = interaction.options.getString('emoji')
 		// interaction.user is the object representing the User who ran the command
 		// interaction.member is the GuildMember object, which represents the user in the specific guild
-		await interaction.reply(
-			`This command was run by ${interaction.user.username}, registering with ${emoji}.`,
+		await interaction.reply({ content: `This command was run by ${interaction.user.username}, registering with ${emoji}.`, flags: MessageFlags.Ephemeral},
 		);
 	},
 };
