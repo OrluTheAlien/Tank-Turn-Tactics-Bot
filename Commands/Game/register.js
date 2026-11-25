@@ -9,6 +9,7 @@ module.exports = {
             emoji: `${emoji}`,
             HP: 3,
             AP: 0,
+            R: 2,
             POS: null
         };
         const content = JSON.stringify(playerData);
@@ -24,6 +25,6 @@ module.exports = {
 
         //const player = await fetch(`${interaction.user.username}.json`)
         
-		await interaction.reply({ content: `This command was run by ${interaction.user.username}, registering with ${emoji}.`, ephemeral: true})
+		await interaction.reply({ content: `${interaction.user.username} is now registered with ${emoji}.`, flags: 64})
 	}
 };
