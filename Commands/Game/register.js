@@ -1,4 +1,4 @@
-const { SlashCommandBuilder } = require('discord.js');
+const { SlashCommandBuilder, MessageFlags } = require('discord.js');
 const fs = require('node:fs');
 
 module.exports = {
@@ -24,6 +24,6 @@ module.exports = {
 
         //const player = await fetch(`${interaction.user.username}.json`)
         
-		await interaction.reply({ content: `This command was run by ${interaction.user.username}, registering with ${emoji}.`, ephemeral: true});
+		await interaction.reply({ content: `This command was run by ${interaction.user.username}, registering with ${emoji}.`, ephemeral: true})
 	}
 };
