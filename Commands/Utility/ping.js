@@ -1,10 +1,8 @@
 const { SlashCommandBuilder } = require('discord.js');
 
-client.on(Events.InteractionCreate, async (interaction) => {
-	if (!interaction.isChatInputCommand()) return;
-
-	if (interaction.commandName === 'ping') {
-		await interaction.reply('Pong!'); 
+module.exports = {
+	data: new SlashCommandBuilder().setName('ping').setDescription('Replies with Pong!'),
+	async execute(interaction) {
 		await interaction.reply({ content: 'Secret Pong!', flags: MessageFlags.Ephemeral }); 
-	}
-});
+	},
+};
