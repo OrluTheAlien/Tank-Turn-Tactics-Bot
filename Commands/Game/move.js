@@ -55,14 +55,14 @@ module.exports = {
             // Clear row(s) on spreadsheet
             await googleSheets.spreadsheets.values.clear({
                 spreadsheetId, 
-                range: "Day0!A:J"
+                range: "Day0!A:O"
             })
 
             // Update the sheet
             await googleSheets.spreadsheets.values.update({
                 auth,
                 spreadsheetId,
-                range: "Day0!A:J",
+                range: "Day0!A:O",
                 valueInputOption: "USER_ENTERED", 
                 resource: boardState
             })
@@ -75,7 +75,7 @@ module.exports = {
                 }
             }
 
-            else if (dir == "DOWN" && (playerData.Y + 1) <= 9) {
+            else if (dir == "DOWN" && (playerData.Y + 1) <= 14) {
                 boardState.values[playerData.Y][playerData.X] = "";
                 playerData.Y++;
                 playerData.AP--;
@@ -93,14 +93,14 @@ module.exports = {
             // Clear row(s) on spreadsheet
             await googleSheets.spreadsheets.values.clear({
                 spreadsheetId, 
-                range: "Day0!A:J"
+                range: "Day0!A:O"
             })
 
             // Update the sheet
             await googleSheets.spreadsheets.values.update({
                 auth,
                 spreadsheetId,
-                range: "Day0!A:J",
+                range: "Day0!A:O",
                 valueInputOption: "USER_ENTERED", 
                 resource: boardState
             })
@@ -131,14 +131,14 @@ module.exports = {
             // Clear row(s) on spreadsheet
             await googleSheets.spreadsheets.values.clear({
                 spreadsheetId, 
-                range: "Day0!A:J"
+                range: "Day0!A:O"
             })
 
             // Update the sheet
             await googleSheets.spreadsheets.values.update({
                 auth,
                 spreadsheetId,
-                range: "Day0!A:J",
+                range: "Day0!A:O",
                 valueInputOption: "USER_ENTERED", 
                 resource: boardState
             })
@@ -151,7 +151,7 @@ module.exports = {
                 }
             }
 
-            else if ((playerData.X + 1) <= 9){
+            else if ((playerData.X + 1) <= 14){
                 boardState.values[playerData.Y][playerData.X] = "";
                 playerData.X++;
                 playerData.AP--;
@@ -169,14 +169,14 @@ module.exports = {
             // Clear row(s) on spreadsheet
             await googleSheets.spreadsheets.values.clear({
                 spreadsheetId, 
-                range: "Day0!A:J"
+                range: "Day0!A:O"
             })
 
             // Update the sheet
             await googleSheets.spreadsheets.values.update({
                 auth,
                 spreadsheetId,
-                range: "Day0!A:J",
+                range: "Day0!A:O",
                 valueInputOption: "USER_ENTERED", 
                 resource: boardState
             })

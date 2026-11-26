@@ -7,8 +7,8 @@ module.exports = {
 	async execute(interaction) {
 
         const emoji = interaction.options.getString('emoji')
-        const randomY = Math.floor(Math.random() * 9)
-        const randomX = Math.floor(Math.random() * 9)
+        const randomY = Math.floor(Math.random() * 14)
+        const randomX = Math.floor(Math.random() * 14)
         const playerData = {
             emoji: `${emoji}`,
             HP: 3,
@@ -52,7 +52,7 @@ module.exports = {
         // Clear row(s) on spreadsheet
         await googleSheets.spreadsheets.values.clear({
             spreadsheetId, 
-            range: "Day0!A:J"
+            range: "Day0!A:O"
         })
 
         
@@ -72,7 +72,7 @@ module.exports = {
         await googleSheets.spreadsheets.values.update({
             auth,
             spreadsheetId,
-            range: "Day0!A:J",
+            range: "Day0!A:O",
             valueInputOption: "USER_ENTERED", 
             resource: boardState
         })
