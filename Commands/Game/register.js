@@ -14,8 +14,8 @@ module.exports = {
             HP: 3,
             AP: 0,
             R: 2,
-            X: randomX,
-            Y: randomY
+            Y: randomX,
+            X: randomY
         };
 
         const content = JSON.stringify(playerData);
@@ -49,7 +49,7 @@ module.exports = {
                         //console.log('File contents:', data);
                     }));
 
-        // Write row(s) to spreadsheet
+        // Clear row(s) on spreadsheet
         await googleSheets.spreadsheets.values.clear({
             spreadsheetId, 
             range: "Day0!A:J"
@@ -57,8 +57,8 @@ module.exports = {
 
         
         // Update the boardState
-        boardState.values[randomY][randomX] = emoji;
-        console.log(boardState.values[randomY][randomX])
+        boardState.values[randomX][randomY] = emoji;
+        console.log(boardState.values[randomX][randomY])
         console.log(boardState)
         try{
             //Write the file (MUST BE SYNC)
