@@ -1,6 +1,7 @@
 const { SlashCommandBuilder } = require('discord.js');
 const fs = require('node:fs');
 
+
 module.exports = {
 	data: new SlashCommandBuilder().setName('ping').setDescription('Does whatever simple thing I need it to...'),
 	async execute(interaction) {

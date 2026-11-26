@@ -1,30 +1,92 @@
-const { SlashCommandBuilder, MessageFlags } = require('discord.js');
+const { SlashCommandBuilder } = require('discord.js');
 const fs = require('node:fs');
+const {google} = require("googleapis")
 
 module.exports = {
 	data: new SlashCommandBuilder().setName('register').setDescription('Register the user for the game').addStringOption((option) => option.setName('emoji').setDescription('The emoji that will represent you in game').setRequired(true)),
 	async execute(interaction) {
+
         const emoji = interaction.options.getString('emoji')
+        const randomY = Math.floor(Math.random() * 9)
+        const randomX = Math.floor(Math.random() * 9)
         const playerData = {
             emoji: `${emoji}`,
             HP: 3,
             AP: 0,
             R: 2,
-            POS: null
+            X: randomX,
+            Y: randomY
         };
-        const content = JSON.stringify(playerData);
 
-		// interaction.user is the object representing the User who ran the command
-		// interaction.member is the GuildMember object, which represents the user in the specific guild
+        const content = JSON.stringify(playerData);
+        const auth = new google.auth.GoogleAuth({
+            keyFile: "googleCreds.json", 
+            scopes: "https://www.googleapis.com/auth/spreadsheets"
+        });
+
+        // Create client instance
+        const client = await auth.getClient();
+
+        // Instance of Google Sheets API
+        const googleSheets = google.sheets({version: "v4", auth: client});
+
+        // Get metadata about spreadsheet
+        const spreadsheetId = "1j0YMeNDa-cIdd4QWIDdeCcgYQZvBzmm2-oU_MQJCcyo";
+
+        //const getRows = await googleSheets.spreadsheets.values.get({
+        //    auth, 
+        //    spreadsheetId, 
+        //    range: "Day0", 
+        //})
+
+        //console.log(getRows.data);
+
+        const boardState = JSON.parse(await fs.readFileSync('boardState.json', 'utf8', (err, data) => {
+                    if (err) {
+                        console.error('Error reading file:', err);
+                        return;
+                    }
+                        //console.log('File contents:', data);
+                    }));
+
+        // Write row(s) to spreadsheet
+        await googleSheets.spreadsheets.values.clear({
+            spreadsheetId, 
+            range: "Day0!A:J"
+        })
+
+        
+        // Update the boardState
+        boardState.values[randomY][randomX] = emoji;
+        console.log(boardState.values[randomY][randomX])
+        console.log(boardState)
         try{
-            fs.writeFileSync(`./${interaction.user.username.toString()}.json`, content);
+            //Write the file (MUST BE SYNC)
+            fs.writeFileSync(`boardstate.json`, JSON.stringify(boardState));
         }
         catch (err) {
             console.log(err);
         }
 
-        //const player = await fetch(`${interaction.user.username}.json`)
+        // Update the sheet
+        await googleSheets.spreadsheets.values.update({
+            auth,
+            spreadsheetId,
+            range: "Day0!A:J",
+            valueInputOption: "USER_ENTERED", 
+            resource: boardState
+        })
+
+		// interaction.user is the object representing the User who ran the command
+		// interaction.member is the GuildMember object, which represents the user in the specific guild
+        try{
+            //Write the file (MUST BE SYNC)
+            fs.writeFileSync(`./${interaction.user.username.toString()}.json`, content);
+        }
+        catch (err) {
+            console.log(err);
+        }
         
-		await interaction.reply({ content: `${interaction.user.username} is now registered with ${emoji}.`, flags: 64})
+		await interaction.reply({ content: `${interaction.user.username} is now registered with ${emoji}`, flags: 64})
 	}
 };
