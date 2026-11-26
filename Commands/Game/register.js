@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const {google} = require("googleapis")
 
 module.exports = {
-	data: new SlashCommandBuilder().setName('register').setDescription('Register the user for the game').addStringOption((option) => option.setName('emoji').setDescription('The emoji that will represent you in game').setRequired(true)),
+	data: new SlashCommandBuilder().setName('register').setDescription('Register the user for the game').addStringOption((option) => option.setName('emoji').setDescription('The emoji that will represent you in game').setMaxLength(2).setRequired(true)),
 	async execute(interaction) {
 
         const emoji = interaction.options.getString('emoji')

@@ -37,7 +37,7 @@ module.exports = {
         const spreadsheetId = "1j0YMeNDa-cIdd4QWIDdeCcgYQZvBzmm2-oU_MQJCcyo";
 
         if (playerData.AP > 0){
-            if (dir == "UP") {
+            if (dir == "UP" && (playerData.Y - 1) >= 0) {
                 boardState.values[playerData.Y][playerData.X] = "";
                 playerData.Y--;
                 playerData.AP--;
@@ -75,7 +75,7 @@ module.exports = {
                 }
             }
 
-            else if (dir == "DOWN") {
+            else if (dir == "DOWN" && (playerData.Y + 1) <= 9) {
                 boardState.values[playerData.Y][playerData.X] = "";
                 playerData.Y++;
                 playerData.AP--;
@@ -113,7 +113,7 @@ module.exports = {
                 }
             }
 
-            else if (dir == "LEFT") {
+            else if (dir == "LEFT" && (playerData.X - 1) >= 0) {
                 boardState.values[playerData.Y][playerData.X] = "";
                 playerData.X--;
                 playerData.AP--;
@@ -151,7 +151,7 @@ module.exports = {
                 }
             }
 
-            else {
+            else if ((playerData.X + 1) <= 9){
                 boardState.values[playerData.Y][playerData.X] = "";
                 playerData.X++;
                 playerData.AP--;

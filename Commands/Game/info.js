@@ -12,7 +12,7 @@ module.exports = {
                     //console.log('File contents:', data);
                 }));
 
-        const replyData = "Emoji: " + playerData.emoji + "\nHP: " + playerData.HP + "\nAP: " + playerData.AP + "\nRange: " + playerData.R + "\nX: " + playerData.X + "\nY: " + playerData.Y;
+        const replyData = "Emoji: " + playerData.emoji + "\nHP: " + playerData.HP + "\nAP: " + playerData.AP + "\nRange: " + playerData.R + "\nX: " + (playerData.X + 1) + "\nY: " + (playerData.Y + 1);
 
         await interaction.reply({content: replyData, flags: 64});
     },
