@@ -36,7 +36,7 @@ module.exports = {
         // Get metadata about spreadsheet
         const spreadsheetId = "1j0YMeNDa-cIdd4QWIDdeCcgYQZvBzmm2-oU_MQJCcyo";
 
-        if (playerData.AP > 0){
+        if (playerData.AP >= 1){
             if (dir == "UP" && (playerData.Y - 1) >= 0) {
                 boardState.values[playerData.Y][playerData.X] = "";
                 playerData.Y--;

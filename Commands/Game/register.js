@@ -15,7 +15,8 @@ module.exports = {
             AP: 0,
             R: 2,
             Y: randomX,
-            X: randomY
+            X: randomY,
+            ID: interaction.user.id
         };
 
         const content = JSON.stringify(playerData);
@@ -68,6 +69,7 @@ module.exports = {
             // Update the boardState
             boardState.values[randomX][randomY] = emoji;
             registeredPlayers.players[registeredPlayers.players.length] = interaction.user.username;
+            registeredPlayers.emojis[registeredPlayers.emojis.length] = emoji;
 
             try{
                 //Write the file (MUST BE SYNC)
