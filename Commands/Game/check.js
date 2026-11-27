@@ -45,10 +45,10 @@ module.exports = {
         }
 
         if (inRange.length > 0) {
-            await interaction.reply(inRange.toString() + " would be in range");
+            await interaction.reply({content: inRange.toString() + " would be in range", flags: 64});
         }
         else {
-            await interaction.reply("No players are in range at " + inputX + " " + inputY);
+            await interaction.reply({content: "No players are in range at " + inputX + " " + inputY, flags: 64});
         }
         
     },

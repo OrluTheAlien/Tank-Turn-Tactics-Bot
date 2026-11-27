@@ -49,44 +49,66 @@ module.exports = {
                         //console.log('File contents:', data);
                     }));
 
-        // Clear row(s) on spreadsheet
-        await googleSheets.spreadsheets.values.clear({
-            spreadsheetId, 
-            range: "Day0!A:O"
-        })
+        const registeredPlayers = JSON.parse(await fs.readFileSync('registeredPlayers.json', 'utf8', (err, data) => {
+        if (err) {
+            console.error('Error reading file:', err);
+            return;
+        }
+            //console.log('File contents:', data);
+        }));
 
-        
-        // Update the boardState
-        boardState.values[randomX][randomY] = emoji;
-        console.log(boardState.values[randomX][randomY])
-        console.log(boardState)
-        try{
-            //Write the file (MUST BE SYNC)
-            fs.writeFileSync(`boardstate.json`, JSON.stringify(boardState));
-        }
-        catch (err) {
-            console.log(err);
+        if (!registeredPlayers.players.includes(interaction.user.username)) {
+            // Clear row(s) on spreadsheet
+            await googleSheets.spreadsheets.values.clear({
+                spreadsheetId, 
+                range: "Day0!A:O"
+            })
+
+            
+            // Update the boardState
+            boardState.values[randomX][randomY] = emoji;
+            registeredPlayers.players[registeredPlayers.players.length] = interaction.user.username;
+
+            try{
+                //Write the file (MUST BE SYNC)
+                fs.writeFileSync(`boardstate.json`, JSON.stringify(boardState));
+            }
+            catch (err) {
+                console.log(err);
+            }
+
+            try{
+                //Write the file (MUST BE SYNC)
+                fs.writeFileSync(`registeredPlayers.json`, JSON.stringify(registeredPlayers));
+            }
+            catch (err) {
+                console.log(err);
+            }
+
+            // Update the sheet
+            await googleSheets.spreadsheets.values.update({
+                auth,
+                spreadsheetId,
+                range: "Day0!A:O",
+                valueInputOption: "USER_ENTERED", 
+                resource: boardState
+            })
+
+            // interaction.user is the object representing the User who ran the command
+            // interaction.member is the GuildMember object, which represents the user in the specific guild
+            try{
+                //Write the file (MUST BE SYNC)
+                fs.writeFileSync(`./${interaction.user.username.toString()}.json`, content);
+            }
+            catch (err) {
+                console.log(err);
+            }
+            
+            await interaction.reply({ content: `${interaction.user.username} is now registered with ${emoji}`, flags: 64})
         }
 
-        // Update the sheet
-        await googleSheets.spreadsheets.values.update({
-            auth,
-            spreadsheetId,
-            range: "Day0!A:O",
-            valueInputOption: "USER_ENTERED", 
-            resource: boardState
-        })
-
-		// interaction.user is the object representing the User who ran the command
-		// interaction.member is the GuildMember object, which represents the user in the specific guild
-        try{
-            //Write the file (MUST BE SYNC)
-            fs.writeFileSync(`./${interaction.user.username.toString()}.json`, content);
+        else {
+            await interaction.reply({ content: `${interaction.user.username} has already registered, please contact admin if you'd like to register again`, flags: 64})
         }
-        catch (err) {
-            console.log(err);
-        }
-        
-		await interaction.reply({ content: `${interaction.user.username} is now registered with ${emoji}`, flags: 64})
 	}
 };
