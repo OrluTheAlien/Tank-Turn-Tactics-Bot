@@ -1,6 +1,6 @@
 const { SlashCommandBuilder, User } = require('discord.js');
 const fs = require('node:fs');
-const { token } = require('./config.json');
+const { token } = require('../../config.json');
 const { Client, GatewayIntentBits } = require('discord.js');
 const {google} = require("googleapis")
 
@@ -81,7 +81,7 @@ module.exports = {
             }));
 
 
-        if (inside_circle(playerData.X, playerData.Y, targetPlayerData.X, targetPlayerData.Y, playerData.R)) {
+        if (inside_circle(playerData.X, playerData.Y, targetPlayerData.X, targetPlayerData.Y, playerData.R) && playerData.AP > 0) {
             playerData.AP--;
             targetPlayerData.HP--;
 
