@@ -113,20 +113,14 @@ module.exports = {
             await interaction.reply({content: `You gave a gift to ${targetPlayer}!`, flags: 64});
 
             if (playerData.HP <= 0) {
-                if (registeredPlayers.players.length == 2) {
-                    await interaction.followUp({content: `${interaction.user.username} has died. ${targetPlayer} placed ${registeredPlayers.players.length}nd`});
-                }
+                boardState.values[playerData.Y][playerData.X] = "";
+                fs.unlinkSync(`${interaction.user.username}.json`);
 
-                else if (registeredPlayers.players.length == 3) {
-                    await interaction.followUp({content: `${interaction.user.username} has died. ${targetPlayer} placed ${registeredPlayers.players.length}rd`});
+                for (let i = 0; i < registeredPlayers.emojis.length; i++) {
+                    if (registeredPlayers.emojis[i] == playerData.emoji) {
+                        index = i;
+                    }
                 }
-
-                else {
-                    await interaction.followUp({content: `${interaction.user.username} has died. ${targetPlayer} placed ${registeredPlayers.players.length}th`});
-                }
-
-                boardState.values[targetPlayerData.Y][targetPlayerData.X] = "";
-                fs.unlinkSync(`${targetPlayer}.json`);
                 registeredPlayers.emojis.splice(index, 1);
                 registeredPlayers.players.splice(index, 1);
 
@@ -150,10 +144,22 @@ module.exports = {
                 await googleSheets.spreadsheets.values.update({
                     auth,
                     spreadsheetId,
-                    range: "Day0!A:O",
+                    range: "Game!A:O",
                     valueInputOption: "USER_ENTERED", 
                     resource: boardState
                 })
+
+                if (registeredPlayers.players.length + 1 == 2) {
+                    await interaction.followUp({content: `${interaction.user.username} has died. ${interaction.user.username} placed ${registeredPlayers.players.length + 1}nd`});
+                }
+
+                else if (registeredPlayers.players.length + 1 == 3) {
+                    await interaction.followUp({content: `${interaction.user.username} has died. ${interaction.user.username} placed ${registeredPlayers.players.length + 1}rd`});
+                }
+
+                else {
+                    await interaction.followUp({content: `${interaction.user.username} has died. ${interaction.user.username} placed ${registeredPlayers.players.length + 1}th`});
+                }
             }
         }
 

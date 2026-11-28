@@ -37,7 +37,7 @@ module.exports = {
         //const getRows = await googleSheets.spreadsheets.values.get({
         //    auth, 
         //    spreadsheetId, 
-        //    range: "Day0", 
+        //    range: "Game", 
         //})
 
         //console.log(getRows.data);
@@ -62,7 +62,7 @@ module.exports = {
             // Clear row(s) on spreadsheet
             await googleSheets.spreadsheets.values.clear({
                 spreadsheetId, 
-                range: "Day0!A:O"
+                range: "Game!A:O"
             })
 
             
@@ -91,7 +91,7 @@ module.exports = {
             await googleSheets.spreadsheets.values.update({
                 auth,
                 spreadsheetId,
-                range: "Day0!A:O",
+                range: "Game!A:O",
                 valueInputOption: "USER_ENTERED", 
                 resource: boardState
             })

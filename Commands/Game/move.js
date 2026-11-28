@@ -55,14 +55,14 @@ module.exports = {
             // Clear row(s) on spreadsheet
             await googleSheets.spreadsheets.values.clear({
                 spreadsheetId, 
-                range: "Day0!A:O"
+                range: "Game!A:O"
             })
 
             // Update the sheet
             await googleSheets.spreadsheets.values.update({
                 auth,
                 spreadsheetId,
-                range: "Day0!A:O",
+                range: "Game!A:O",
                 valueInputOption: "USER_ENTERED", 
                 resource: boardState
             })
@@ -93,14 +93,14 @@ module.exports = {
             // Clear row(s) on spreadsheet
             await googleSheets.spreadsheets.values.clear({
                 spreadsheetId, 
-                range: "Day0!A:O"
+                range: "Game!A:O"
             })
 
             // Update the sheet
             await googleSheets.spreadsheets.values.update({
                 auth,
                 spreadsheetId,
-                range: "Day0!A:O",
+                range: "Game!A:O",
                 valueInputOption: "USER_ENTERED", 
                 resource: boardState
             })
@@ -131,14 +131,14 @@ module.exports = {
             // Clear row(s) on spreadsheet
             await googleSheets.spreadsheets.values.clear({
                 spreadsheetId, 
-                range: "Day0!A:O"
+                range: "Game!A:O"
             })
 
             // Update the sheet
             await googleSheets.spreadsheets.values.update({
                 auth,
                 spreadsheetId,
-                range: "Day0!A:O",
+                range: "Game!A:O",
                 valueInputOption: "USER_ENTERED", 
                 resource: boardState
             })
@@ -169,14 +169,14 @@ module.exports = {
             // Clear row(s) on spreadsheet
             await googleSheets.spreadsheets.values.clear({
                 spreadsheetId, 
-                range: "Day0!A:O"
+                range: "Game!A:O"
             })
 
             // Update the sheet
             await googleSheets.spreadsheets.values.update({
                 auth,
                 spreadsheetId,
-                range: "Day0!A:O",
+                range: "Game!A:O",
                 valueInputOption: "USER_ENTERED", 
                 resource: boardState
             })

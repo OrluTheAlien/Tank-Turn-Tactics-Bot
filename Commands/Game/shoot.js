@@ -147,7 +147,7 @@ module.exports = {
                 await googleSheets.spreadsheets.values.update({
                     auth,
                     spreadsheetId,
-                    range: "Day0!A:O",
+                    range: "Game!A:O",
                     valueInputOption: "USER_ENTERED", 
                     resource: boardState
                 })
