@@ -73,7 +73,7 @@ module.exports = {
 
             try{
                 //Write the file (MUST BE SYNC)
-                fs.writeFileSync(`boardstate.json`, JSON.stringify(boardState));
+                fs.writeFileSync(`boardState.json`, JSON.stringify(boardState));
             }
             catch (err) {
                 console.log(err);
