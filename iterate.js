@@ -11,7 +11,6 @@ const registeredPlayers = JSON.parse(fs.readFileSync('registeredPlayers.json', '
 
 let timeSaver = true;
 // Instance of Google Sheets API
-const googleSheets = google.sheets({version: "v4", auth: client});
 
 function iterate() {
     var date = new Date(); // Create a Date object to find out what time it is
