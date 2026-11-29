@@ -12,9 +12,17 @@ const registeredPlayers = JSON.parse(fs.readFileSync('registeredPlayers.json', '
 let timeSaver = true;
 // Instance of Google Sheets API
 
+const { Client, GatewayIntentBits } = require('discord.js');
+
+const client = new Client({
+    intents: [GatewayIntentBits.Guilds]
+});
+
+client.login('YOUR_BOT_TOKEN');
+
 function iterate() {
     var date = new Date(); // Create a Date object to find out what time it is
-    if(date.getHours() === 17 && date.getMinutes() === 5){ // Check the time
+    if(date.getHours() === 17 && date.getMinutes() === 0){ // Check the time
 		console.log(date.getHours() + " " + date.getMinutes())
         registeredPlayers.day++
 
@@ -46,6 +54,17 @@ function iterate() {
                 console.log(err);
             }
         }
+
+        client.once('clientReady', async () => {
+            try {
+                // Replace with your actual Channel ID
+                const channel = await client.channels.fetch('1574602987836547156');
+                await channel.send('@everyone AP HAS BEEN GIVEN');
+
+            } catch (error) {
+                console.error('Could not send message:', error);
+            }
+            });
 	}
     else {
         console.log(date.getHours() + " " + date.getMinutes())
