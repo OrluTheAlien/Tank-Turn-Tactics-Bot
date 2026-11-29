@@ -14,7 +14,7 @@ let timeSaver = true;
 
 function iterate() {
     var date = new Date(); // Create a Date object to find out what time it is
-    if(date.getHours() === 17 && date.getMinutes() === 0){ // Check the time
+    if(date.getHours() === 17 && date.getMinutes() === 5){ // Check the time
 		console.log(date.getHours() + " " + date.getMinutes())
         registeredPlayers.day++
 
