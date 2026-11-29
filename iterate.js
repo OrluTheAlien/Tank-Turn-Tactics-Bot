@@ -1,5 +1,6 @@
 const fs = require('node:fs');
 const {google} = require("googleapis")
+const { token } = require('./config.json');
 
 const registeredPlayers = JSON.parse(fs.readFileSync('registeredPlayers.json', 'utf8', (err, data) => {
     if (err) {
@@ -18,7 +19,7 @@ const client = new Client({
     intents: [GatewayIntentBits.Guilds]
 });
 
-client.login('YOUR_BOT_TOKEN');
+client.login(token);
 
 function iterate() {
     var date = new Date(); // Create a Date object to find out what time it is

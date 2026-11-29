@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path')
 const { Client, Collection, Events, GatewayIntentBits, MessageFlags } = require('discord.js');
 const { token } = require('./config.json');
+const { exec } = require('node:child_process');
 
 // Create a new client instance
 const client = new Client({intents: [GatewayIntentBits.Guilds]});
@@ -62,4 +63,11 @@ client.on(Events.InteractionCreate, async (interaction) => {
 
 // Log in to Discord with your client's token
 client.login(token);
-exec("node iterate.js")
+
+try {
+	console.log("Running iterate.js")
+	exec("node iterate.js")
+}
+catch (error){
+	console.log("Failed to run iterate.js")
+}
