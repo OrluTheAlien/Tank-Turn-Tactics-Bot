@@ -10,7 +10,7 @@ function inside_circle(centerX, centerY, checkX, checkY, radius) {
 }
 
 module.exports = {
-    data: new SlashCommandBuilder().setName('check').setDescription('Check what players would be within your range at (X, Y)').addIntegerOption((option) => option.setName('x').setDescription('The X to check (0 is to the left)').setMaxValue(14).setRequired(true)).addIntegerOption((option) => option.setName('y').setDescription('The Y to check (0 is up)').setMaxValue(14).setRequired(true)),
+    data: new SlashCommandBuilder().setName('check').setDescription('Check what players would be within your range at (X, Y)').addIntegerOption((option) => option.setName('x').setDescription('The X to check (1 is to A)').setMaxValue(14).setRequired(true)).addIntegerOption((option) => option.setName('y').setDescription('The Y to check (1 is 1)').setMaxValue(14).setRequired(true)),
     async execute(interaction) {
         const playerData = JSON.parse(await fs.readFileSync(`./${interaction.user.username.toString()}.json`, 'utf8', (err, data) => {
             if (err) {
@@ -35,7 +35,7 @@ module.exports = {
 
         for (let y = 0; y < 15; y++) {
             for (let x = 0; x < 15; x++) {
-                if (inside_circle(inputX, inputY, x, y, playerData.R) && x < 15 && x >= 0 && y < 15 && y >= 0) {
+                if (inside_circle(inputX + 1, inputY + 1, x, y, playerData.R) && x < 15 && x >= 0 && y < 15 && y >= 0) {
                     // return tile (x, y)
                     if (boardstate.values[y][x] != "") {
                         inRange.push(boardstate.values[y][x])
