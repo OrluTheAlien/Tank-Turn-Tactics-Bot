@@ -107,7 +107,7 @@ module.exports = {
             }
 
             await client.users.fetch(await client.users.fetch(targetPlayerData.ID)).then((user) => {
-                user.send(`You have recieved a gift from ${interaction.user.username}!\nHP: ${targetPlayerData.HP -= inputHP} -> ${targetPlayerData.HP}\nAP: ${targetPlayerData.AP -= inputAP} -> ${targetPlayerData.AP}`);
+                user.send(`You have recieved a gift from ${interaction.user.username}!\nHP: ${targetPlayerData.HP -= inputHP} -> ${targetPlayerData.HP += inputHP}\nAP: ${targetPlayerData.AP -= inputAP} -> ${targetPlayerData.AP += inputAP}`);
             });
 
             await interaction.reply({content: `You gave a gift to ${targetPlayer}!`, flags: 64});
