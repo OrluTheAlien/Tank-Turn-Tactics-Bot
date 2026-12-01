@@ -64,7 +64,7 @@ module.exports = {
                 spreadsheetId,
                 range: "Game!A:O",
                 valueInputOption: "USER_ENTERED", 
-                resource: boardstate
+                resource: boardstate.values
             })
                 try{
                 //Write the file (MUST BE SYNC)
@@ -102,7 +102,7 @@ module.exports = {
                 spreadsheetId,
                 range: "Game!A:O",
                 valueInputOption: "USER_ENTERED", 
-                resource: boardstate
+                resource: boardstate.values
             })
                 try{
                 //Write the file (MUST BE SYNC)
@@ -140,7 +140,7 @@ module.exports = {
                 spreadsheetId,
                 range: "Game!A:O",
                 valueInputOption: "USER_ENTERED", 
-                resource: boardstate
+                resource: boardstate.values
             })
                 try{
                 //Write the file (MUST BE SYNC)
@@ -178,7 +178,7 @@ module.exports = {
                 spreadsheetId,
                 range: "Game!A:O",
                 valueInputOption: "USER_ENTERED", 
-                resource: boardstate
+                resource: boardstate.values
             })
                 try{
                 //Write the file (MUST BE SYNC)
