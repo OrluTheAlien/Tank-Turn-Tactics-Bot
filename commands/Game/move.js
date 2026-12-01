@@ -6,7 +6,7 @@ module.exports = {
     data: new SlashCommandBuilder().setName('move').setDescription('COST - 1AP, MOVES THE PLAYER UP, DOWN, LEFT, OR RIGHT').addStringOption((option) => option.setName('dir').setDescription('The direction to move').addChoices({name: 'UP', value: 'UP'}, {name: 'DOWN', value: 'DOWN'}, {name: 'LEFT', value: 'LEFT'}, {name: 'RIGHT', value: 'RIGHT'}).setRequired(true)),
     async execute(interaction) {
         const dir = interaction.options.getString('dir')
-        const boardState = JSON.parse(await fs.readFileSync('boardState.json', 'utf8', (err, data) => {
+        const boardstate = JSON.parse(await fs.readFileSync('boardstate.json', 'utf8', (err, data) => {
             if (err) {
                 console.error('Error reading file:', err);
                 return;
@@ -38,15 +38,15 @@ module.exports = {
 
         if (playerData.AP >= 1){
             if (dir == "UP" && (playerData.Y - 1) >= 0) {
-                boardState.values[playerData.Y][playerData.X] = "";
+                boardstate.values[playerData.Y][playerData.X] = "";
                 playerData.Y--;
                 playerData.AP--;
-                boardState.values[playerData.Y][playerData.X] = playerData.emoji;
+                boardstate.values[playerData.Y][playerData.X] = playerData.emoji;
 
-                // Update boardState
+                // Update boardstate
             try{
                 //Write the file (MUST BE SYNC)
-                fs.writeFileSync(`boardstate.json`, JSON.stringify(boardState));
+                fs.writeFileSync(`boardstate.json`, JSON.stringify(boardstate));
             }
             catch (err) {
                 console.log(err);
@@ -64,7 +64,7 @@ module.exports = {
                 spreadsheetId,
                 range: "Game!A:O",
                 valueInputOption: "USER_ENTERED", 
-                resource: boardState
+                resource: boardstate
             })
                 try{
                 //Write the file (MUST BE SYNC)
@@ -76,15 +76,15 @@ module.exports = {
             }
 
             else if (dir == "DOWN" && (playerData.Y + 1) <= 14) {
-                boardState.values[playerData.Y][playerData.X] = "";
+                boardstate.values[playerData.Y][playerData.X] = "";
                 playerData.Y++;
                 playerData.AP--;
-                boardState.values[playerData.Y][playerData.X] = playerData.emoji;
+                boardstate.values[playerData.Y][playerData.X] = playerData.emoji;
 
-                // Update boardState
+                // Update boardstate
             try{
                 //Write the file (MUST BE SYNC)
-                fs.writeFileSync(`boardstate.json`, JSON.stringify(boardState));
+                fs.writeFileSync(`boardstate.json`, JSON.stringify(boardstate));
             }
             catch (err) {
                 console.log(err);
@@ -102,7 +102,7 @@ module.exports = {
                 spreadsheetId,
                 range: "Game!A:O",
                 valueInputOption: "USER_ENTERED", 
-                resource: boardState
+                resource: boardstate
             })
                 try{
                 //Write the file (MUST BE SYNC)
@@ -114,15 +114,15 @@ module.exports = {
             }
 
             else if (dir == "LEFT" && (playerData.X - 1) >= 0) {
-                boardState.values[playerData.Y][playerData.X] = "";
+                boardstate.values[playerData.Y][playerData.X] = "";
                 playerData.X--;
                 playerData.AP--;
-                boardState.values[playerData.Y][playerData.X] = playerData.emoji;
+                boardstate.values[playerData.Y][playerData.X] = playerData.emoji;
 
-                // Update boardState
+                // Update boardstate
             try{
                 //Write the file (MUST BE SYNC)
-                fs.writeFileSync(`boardstate.json`, JSON.stringify(boardState));
+                fs.writeFileSync(`boardstate.json`, JSON.stringify(boardstate));
             }
             catch (err) {
                 console.log(err);
@@ -140,7 +140,7 @@ module.exports = {
                 spreadsheetId,
                 range: "Game!A:O",
                 valueInputOption: "USER_ENTERED", 
-                resource: boardState
+                resource: boardstate
             })
                 try{
                 //Write the file (MUST BE SYNC)
@@ -152,15 +152,15 @@ module.exports = {
             }
 
             else if ((playerData.X + 1) <= 14){
-                boardState.values[playerData.Y][playerData.X] = "";
+                boardstate.values[playerData.Y][playerData.X] = "";
                 playerData.X++;
                 playerData.AP--;
-                boardState.values[playerData.Y][playerData.X] = playerData.emoji;
+                boardstate.values[playerData.Y][playerData.X] = playerData.emoji;
 
-                // Update boardState
+                // Update boardstate
             try{
                 //Write the file (MUST BE SYNC)
-                fs.writeFileSync(`boardstate.json`, JSON.stringify(boardState));
+                fs.writeFileSync(`boardstate.json`, JSON.stringify(boardstate));
             }
             catch (err) {
                 console.log(err);
@@ -178,7 +178,7 @@ module.exports = {
                 spreadsheetId,
                 range: "Game!A:O",
                 valueInputOption: "USER_ENTERED", 
-                resource: boardState
+                resource: boardstate
             })
                 try{
                 //Write the file (MUST BE SYNC)

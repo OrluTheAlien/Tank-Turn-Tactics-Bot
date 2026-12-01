@@ -42,7 +42,7 @@ module.exports = {
 
         //console.log(getRows.data);
 
-        const boardState = JSON.parse(await fs.readFileSync('boardState.json', 'utf8', (err, data) => {
+        const boardstate = JSON.parse(await fs.readFileSync('boardstate.json', 'utf8', (err, data) => {
                     if (err) {
                         console.error('Error reading file:', err);
                         return;
@@ -66,14 +66,14 @@ module.exports = {
             })
 
             
-            // Update the boardState
-            boardState.values[randomX][randomY] = emoji;
+            // Update the boardstate
+            boardstate.values[randomX][randomY] = emoji;
             registeredPlayers.players[registeredPlayers.players.length] = interaction.user.username;
             registeredPlayers.emojis[registeredPlayers.emojis.length] = emoji;
 
             try{
                 //Write the file (MUST BE SYNC)
-                fs.writeFileSync(`boardState.json`, JSON.stringify(boardState));
+                fs.writeFileSync(`boardstate.json`, JSON.stringify(boardstate));
             }
             catch (err) {
                 console.log(err);
@@ -93,7 +93,7 @@ module.exports = {
                 spreadsheetId,
                 range: "Game!A:O",
                 valueInputOption: "USER_ENTERED", 
-                resource: boardState
+                resource: boardstate
             })
 
             // interaction.user is the object representing the User who ran the command

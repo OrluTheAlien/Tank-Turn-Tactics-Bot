@@ -137,3 +137,5 @@ dist
 
 config.json
 tank-turn-tactics-2-fb1631b5c9dc.json
+boardstate.json
+registeredPlayers.json

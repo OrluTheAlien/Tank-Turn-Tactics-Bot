@@ -23,7 +23,7 @@ module.exports = {
                 //console.log('File contents:', data);
             }));
 
-        const boardState = JSON.parse(await fs.readFileSync('boardState.json', 'utf8', (err, data) => {
+        const boardstate = JSON.parse(await fs.readFileSync('boardstate.json', 'utf8', (err, data) => {
             if (err) {
                 console.error('Error reading file:', err);
                 return;
@@ -113,7 +113,7 @@ module.exports = {
             await interaction.reply({content: `You gave a gift to ${targetPlayer}!`, flags: 64});
 
             if (playerData.HP <= 0) {
-                boardState.values[playerData.Y][playerData.X] = "";
+                boardstate.values[playerData.Y][playerData.X] = "";
                 fs.unlinkSync(`${interaction.user.username}.json`);
 
                 for (let i = 0; i < registeredPlayers.emojis.length; i++) {
@@ -126,7 +126,7 @@ module.exports = {
 
                 try{
                     //Write the file (MUST BE SYNC)
-                    fs.writeFileSync(`boardstate.json`, JSON.stringify(boardState));
+                    fs.writeFileSync(`boardstate.json`, JSON.stringify(boardstate));
                 }
                 catch (err) {
                     console.log(err);
@@ -146,7 +146,7 @@ module.exports = {
                     spreadsheetId,
                     range: "Game!A:O",
                     valueInputOption: "USER_ENTERED", 
-                    resource: boardState
+                    resource: boardstate
                 })
 
                 if (registeredPlayers.players.length + 1 == 2) {

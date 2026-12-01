@@ -20,7 +20,7 @@ module.exports = {
                 //console.log('File contents:', data);
             }));
 
-        const boardState = JSON.parse(await fs.readFileSync('boardState.json', 'utf8', (err, data) => {
+        const boardstate = JSON.parse(await fs.readFileSync('boardstate.json', 'utf8', (err, data) => {
             if (err) {
                 console.error('Error reading file:', err);
                 return;
@@ -37,8 +37,8 @@ module.exports = {
             for (let x = 0; x < 15; x++) {
                 if (inside_circle(inputX, inputY, x, y, playerData.R) && x < 15 && x >= 0 && y < 15 && y >= 0) {
                     // return tile (x, y)
-                    if (boardState.values[y][x] != "") {
-                        inRange.push(boardState.values[y][x])
+                    if (boardstate.values[y][x] != "") {
+                        inRange.push(boardstate.values[y][x])
                     }
                 }
             }

@@ -23,7 +23,7 @@ module.exports = {
                 //console.log('File contents:', data);
             }));
 
-        const boardState = JSON.parse(await fs.readFileSync('boardState.json', 'utf8', (err, data) => {
+        const boardstate = JSON.parse(await fs.readFileSync('boardstate.json', 'utf8', (err, data) => {
             if (err) {
                 console.error('Error reading file:', err);
                 return;
@@ -122,14 +122,14 @@ module.exports = {
                     await interaction.followUp({content: `${targetPlayer} was killed by ${interaction.user.username}. ${targetPlayer} placed ${registeredPlayers.players.length}th`});
                 }
 
-                boardState.values[targetPlayerData.Y][targetPlayerData.X] = "";
+                boardstate.values[targetPlayerData.Y][targetPlayerData.X] = "";
                 fs.unlinkSync(`${targetPlayer}.json`);
                 registeredPlayers.emojis.splice(index, 1);
                 registeredPlayers.players.splice(index, 1);
 
                 try{
                     //Write the file (MUST BE SYNC)
-                    fs.writeFileSync(`boardstate.json`, JSON.stringify(boardState));
+                    fs.writeFileSync(`boardstate.json`, JSON.stringify(boardstate));
                 }
                 catch (err) {
                     console.log(err);
@@ -149,7 +149,7 @@ module.exports = {
                     spreadsheetId,
                     range: "Game!A:O",
                     valueInputOption: "USER_ENTERED", 
-                    resource: boardState
+                    resource: boardstate
                 })
             }
         }
