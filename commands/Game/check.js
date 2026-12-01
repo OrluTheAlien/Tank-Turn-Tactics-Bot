@@ -33,9 +33,9 @@ module.exports = {
 
         let inRange = []
 
-        for (let y = 0; y < 15; y++) {
-            for (let x = 0; x < 15; x++) {
-                if (inside_circle(inputX + 1, inputY + 1, x, y, playerData.R) && x < 15 && x >= 0 && y < 15 && y >= 0) {
+        for (let y = 0; y <= 14; y++) {
+            for (let x = 0; x <= 14; x++) {
+                if (inside_circle(inputX - 1, inputY - 1, x, y, playerData.R)) {
                     // return tile (x, y)
                     if (boardstate.values[y][x] != "") {
                         inRange.push(boardstate.values[y][x])
