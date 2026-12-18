@@ -15,14 +15,6 @@ function inside_circle(centerX, centerY, checkX, checkY, radius) {
 module.exports = {
     data: new SlashCommandBuilder().setName('admingift').setDescription('(ADMIN ONLY) COST - 0, GIFTS SOMETHING TO THE PLAYER WITH THE SPECIFIED EMOJI').addIntegerOption((option) => option.setName('ap').setDescription('The amount of AP to gift').setRequired(true)).addIntegerOption((option) => option.setName('hp').setDescription('The amount of HP to gift').setRequired(true)).addStringOption((option) => option.setName('emoji').setDescription('The player to shoot').setRequired(true)),
     async execute(interaction) {
-        const playerData = JSON.parse(await fs.readFileSync(`./${interaction.user.username.toString()}.json`, 'utf8', (err, data) => {
-            if (err) {
-                console.error('Error reading file:', err);
-                return;
-            }
-                //console.log('File contents:', data);
-            }));
-
         const boardstate = JSON.parse(await fs.readFileSync('boardstate.json', 'utf8', (err, data) => {
             if (err) {
                 console.error('Error reading file:', err);
