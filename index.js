@@ -64,6 +64,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
 // Log in to Discord with your client's token
 client.login(token);
 
+/*
 try {
 	console.log("Running iterate.js")
 	exec("node iterate.js")
@@ -71,3 +72,4 @@ try {
 catch (error){
 	console.log("Failed to run iterate.js")
 }
+*/
