@@ -23,7 +23,7 @@ module.exports = {
             }));
 
         const auth = new google.auth.GoogleAuth({
-            keyFile: "googleCreds.json", 
+            keyFile: "googlecreds.json", 
             scopes: "https://www.googleapis.com/auth/spreadsheets"
         });
 

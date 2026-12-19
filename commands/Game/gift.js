@@ -31,7 +31,7 @@ module.exports = {
                 //console.log('File contents:', data);
             }));
         
-        const registeredPlayers = JSON.parse(await fs.readFileSync('registeredPlayers.json', 'utf8', (err, data) => {
+        const registeredPlayers = JSON.parse(await fs.readFileSync('registeredplayers.json', 'utf8', (err, data) => {
             if (err) {
                 console.error('Error reading file:', err);
                 return;
@@ -47,7 +47,7 @@ module.exports = {
         const client = new Client({intents: [GatewayIntentBits.Guilds]});
 
         const auth = new google.auth.GoogleAuth({
-            keyFile: "googleCreds.json", 
+            keyFile: "googlecreds.json", 
             scopes: "https://www.googleapis.com/auth/spreadsheets"
         });
 
@@ -134,7 +134,7 @@ module.exports = {
     
                 try{
                     //Write the file (MUST BE SYNC)
-                    fs.writeFileSync(`registeredPlayers.json`, JSON.stringify(registeredPlayers));
+                    fs.writeFileSync(`registeredplayers.json`, JSON.stringify(registeredPlayers));
                 }
                 catch (err) {
                     console.log(err);

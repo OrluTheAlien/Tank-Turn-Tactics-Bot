@@ -23,7 +23,7 @@ module.exports = {
                 //console.log('File contents:', data);
             }));
         
-        const registeredPlayers = JSON.parse(await fs.readFileSync('registeredPlayers.json', 'utf8', (err, data) => {
+        const registeredPlayers = JSON.parse(await fs.readFileSync('registeredplayers.json', 'utf8', (err, data) => {
             if (err) {
                 console.error('Error reading file:', err);
                 return;

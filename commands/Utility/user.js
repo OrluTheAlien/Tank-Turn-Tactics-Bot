@@ -6,7 +6,13 @@ module.exports = {
 		// interaction.user is the object representing the User who ran the command
 		// interaction.member is the GuildMember object, which represents the user in the specific guild
 		await interaction.reply(
-			`This command was run by ${interaction.user.username}, who joined on ${interaction.member.joinedAt}.`,
+			`           __..--''''---....___   _..._    __\n
+			 /// //_.-'     -/";  '        ''<._  ''.''_ '. / // / "
+			 ///_.-' _..--.'_    \     Wrong command  '( ) ) // //
+			 / (_..-' // (< _     ;_..__               ; '' / ///
+ 			 / // // //  '-._,_)' // / ''--...____..-' /// / //
+ 			 // 
+ `,
 		);
 	},
 };
