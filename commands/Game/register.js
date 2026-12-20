@@ -50,7 +50,7 @@ module.exports = {
                         //console.log('File contents:', data);
                     }));
 
-        const registeredPlayers = JSON.parse(await fs.readFileSync('registeredplayers.json', 'utf8', (err, data) => {
+        const registeredPlayers = JSON.parse(await fs.readFileSync('gamedata.json', 'utf8', (err, data) => {
         if (err) {
             console.error('Error reading file:', err);
             return;
@@ -81,7 +81,7 @@ module.exports = {
 
             try{
                 //Write the file (MUST BE SYNC)
-                fs.writeFileSync(`registeredplayers.json`, JSON.stringify(registeredPlayers));
+                fs.writeFileSync(`gamedata.json`, JSON.stringify(registeredPlayers));
             }
             catch (err) {
                 console.log(err);

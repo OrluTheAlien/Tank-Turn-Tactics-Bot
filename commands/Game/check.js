@@ -1,17 +1,10 @@
-const { SlashCommandBuilder } = require('discord.js');
-const fs = require('node:fs');
+import { SlashCommandBuilder } from 'discord.js'
+import * as fs from 'node:fs'
+import * as TTT from '../../TTTLib.js'
 
-function inside_circle(centerX, centerY, checkX, checkY, radius) {
-    let dx = centerX - checkX,
-        dy = centerY - checkY;
 
-    distance = Math.sqrt(dx*dx + dy*dy);
-    return distance <= radius;
-}
-
-module.exports = {
-    data: new SlashCommandBuilder().setName('check').setDescription('Check what players would be within your range at (X, Y)').addIntegerOption((option) => option.setName('x').setDescription('The X to check (1 is to A)').setMaxValue(15).setRequired(true)).addIntegerOption((option) => option.setName('y').setDescription('The Y to check (1 is 1)').setMaxValue(15).setRequired(true)),
-    async execute(interaction) {
+    export const data =  new SlashCommandBuilder().setName('check').setDescription('Check what players would be within your range at (X, Y)').addIntegerOption((option) => option.setName('x').setDescription('The X to check (1 is to A)').setMaxValue(15).setRequired(true)).addIntegerOption((option) => option.setName('y').setDescription('The Y to check (1 is 1)').setMaxValue(15).setRequired(true))
+    export async function execute(interaction) {
         const playerData = JSON.parse(await fs.readFileSync(`./${interaction.user.username.toString()}.json`, 'utf8', (err, data) => {
             if (err) {
                 console.error('Error reading file:', err);
@@ -35,7 +28,8 @@ module.exports = {
 
         for (let y = 0; y <= 14; y++) {
             for (let x = 0; x <= 14; x++) {
-                if (inside_circle(inputX - 1, inputY - 1, x, y, playerData.R)) {
+                console.log(TTT.checkRange(inputX - 1, inputY - 1, x, y, playerData.R, true))
+                if (func.checkRange(inputX - 1, inputY - 1, x, y, playerData.R, true)) {
                     // return tile (x, y)
                     if (boardstate.values[y][x] != "") {
                         inRange.push(boardstate.values[y][x])
@@ -50,6 +44,4 @@ module.exports = {
         else {
             await interaction.reply({content: "No players are in range at " + inputX + " " + inputY, flags: 64});
         }
-        
-    },
-};
+    }

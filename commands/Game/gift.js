@@ -1,20 +1,11 @@
-const { SlashCommandBuilder, User } = require('discord.js');
-const fs = require('node:fs');
-const { token } = require('../../config.json');
-const { Client, GatewayIntentBits } = require('discord.js');
-const {google} = require("googleapis")
+import * as fs from 'node:fs'
+import { token } from '../../config.json'
+import { Client, GatewayIntentBits, SlashCommandBuilder } from 'discord.js'
+import * as google from 'googleapis'
+import * as TTT from '../../TTTLib.js'
 
-function inside_circle(centerX, centerY, checkX, checkY, radius) {
-    let dx = centerX - checkX,
-        dy = centerY - checkY;
-
-    distance = Math.sqrt(dx*dx + dy*dy);
-    return distance <= radius;
-}
-
-module.exports = {
-    data: new SlashCommandBuilder().setName('gift').setDescription('COST - XAP, XHP, GIFTS SOMETHING TO THE PLAYER WITH THE SPECIFIED EMOJI\n*You **CAN** die from this*').addIntegerOption((option) => option.setName('ap').setDescription('The amount of AP to gift').setRequired(true)).addIntegerOption((option) => option.setName('hp').setDescription('The amount of HP to gift').setRequired(true)).addStringOption((option) => option.setName('emoji').setDescription('The player to gift').setRequired(true)),
-    async execute(interaction) {
+    export const data = new SlashCommandBuilder().setName('gift').setDescription('COST - XAP, XHP, GIFTS SOMETHING TO THE PLAYER WITH THE SPECIFIED EMOJI\n*You **CAN** die from this*').addIntegerOption((option) => option.setName('ap').setDescription('The amount of AP to gift').setRequired(true)).addIntegerOption((option) => option.setName('hp').setDescription('The amount of HP to gift').setRequired(true)).addStringOption((option) => option.setName('emoji').setDescription('The player to gift').setRequired(true))
+    export async function execute(interaction) {
         const playerData = JSON.parse(await fs.readFileSync(`./${interaction.user.username.toString()}.json`, 'utf8', (err, data) => {
             if (err) {
                 console.error('Error reading file:', err);
@@ -83,7 +74,7 @@ module.exports = {
             }));
 
 
-        if (inside_circle(playerData.X, playerData.Y, targetPlayerData.X, targetPlayerData.Y, playerData.R) && playerData.AP >= inputAP && playerData.HP >= inputHP) {
+        if (TTT.checkRange(playerData.X, playerData.Y, targetPlayerData.X, targetPlayerData.Y, playerData.R, true) && playerData.AP >= inputAP && playerData.HP >= inputHP) {
             playerData.AP -= inputAP;
             targetPlayerData.AP += inputAP;
 
@@ -166,5 +157,4 @@ module.exports = {
         else {
             await interaction.reply({content: `${targetPlayer} is out of range`, flags: 64});
         }
-    },
-};
+    }

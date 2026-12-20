@@ -1,20 +1,11 @@
-const { SlashCommandBuilder, User } = require('discord.js');
-const fs = require('node:fs');
-const { token } = require('../../config.json');
-const { Client, GatewayIntentBits } = require('discord.js');
-const {google} = require("googleapis")
+import * as fs from 'node:fs'
+import { token } from '../../config.json'
+import { Client, GatewayIntentBits, SlashCommandBuilder } from 'discord.js'
+import * as google from 'googleapis'
+import * as TTT from '../../TTTLib.js'
 
-function inside_circle(centerX, centerY, checkX, checkY, radius) {
-    let dx = centerX - checkX,
-        dy = centerY - checkY;
-
-    distance = Math.sqrt(dx*dx + dy*dy);
-    return distance <= radius;
-}
-
-module.exports = {
-    data: new SlashCommandBuilder().setName('shoot').setDescription('COST - 1AP, SHOOTS THE PLAYER WITH THE SPECIFIED EMOJI').addStringOption((option) => option.setName('emoji').setDescription('The player to shoot').setRequired(true)),
-    async execute(interaction) {
+    export const data = new SlashCommandBuilder().setName('shoot').setDescription('COST - 1AP, SHOOTS THE PLAYER WITH THE SPECIFIED EMOJI').addStringOption((option) => option.setName('emoji').setDescription('The player to shoot').setRequired(true))
+    export async function execute(interaction) {
         const playerData = JSON.parse(await fs.readFileSync(`./${interaction.user.username.toString()}.json`, 'utf8', (err, data) => {
             if (err) {
                 console.error('Error reading file:', err);
@@ -31,7 +22,7 @@ module.exports = {
                 //console.log('File contents:', data);
             }));
         
-        const registeredPlayers = JSON.parse(await fs.readFileSync('registeredplayers.json', 'utf8', (err, data) => {
+        const registeredPlayers = JSON.parse(await fs.readFileSync('gamedata.json', 'utf8', (err, data) => {
             if (err) {
                 console.error('Error reading file:', err);
                 return;
@@ -80,8 +71,7 @@ module.exports = {
                 //console.log('File contents:', data);
             }));
 
-
-        if (inside_circle(playerData.X, playerData.Y, targetPlayerData.X, targetPlayerData.Y, playerData.R) && playerData.AP > 0) {
+        if (TTT.checkRange(playerData.X, playerData.Y, targetPlayerData.X, targetPlayerData.Y, playerData.R, true) && playerData.AP > 0) {
             playerData.AP--;
             targetPlayerData.HP--;
 
@@ -137,7 +127,7 @@ module.exports = {
     
                 try{
                     //Write the file (MUST BE SYNC)
-                    fs.writeFileSync(`registeredplayers.json`, JSON.stringify(registeredPlayers));
+                    fs.writeFileSync(`gamedata.json`, JSON.stringify(registeredPlayers));
                 }
                 catch (err) {
                     console.log(err);
@@ -157,5 +147,4 @@ module.exports = {
         else {
             await interaction.reply({content: `${targetPlayer} is out of range`, flags: 64});
         }
-    },
-};
+    }

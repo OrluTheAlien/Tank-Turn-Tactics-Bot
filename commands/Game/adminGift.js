@@ -4,14 +4,6 @@ const { token } = require('../../config.json');
 const { Client, GatewayIntentBits } = require('discord.js');
 const {google} = require("googleapis")
 
-function inside_circle(centerX, centerY, checkX, checkY, radius) {
-    let dx = centerX - checkX,
-        dy = centerY - checkY;
-
-    distance = Math.sqrt(dx*dx + dy*dy);
-    return distance <= radius;
-}
-
 module.exports = {
     data: new SlashCommandBuilder().setName('admingift').setDescription('(ADMIN ONLY) COST - 0, GIFTS SOMETHING TO THE PLAYER WITH THE SPECIFIED EMOJI').addIntegerOption((option) => option.setName('ap').setDescription('The amount of AP to gift').setRequired(true)).addIntegerOption((option) => option.setName('hp').setDescription('The amount of HP to gift').setRequired(true)).addStringOption((option) => option.setName('emoji').setDescription('The player to shoot').setRequired(true)),
     async execute(interaction) {
@@ -23,7 +15,7 @@ module.exports = {
                 //console.log('File contents:', data);
             }));
         
-        const registeredPlayers = JSON.parse(await fs.readFileSync('registeredplayers.json', 'utf8', (err, data) => {
+        const registeredPlayers = JSON.parse(await fs.readFileSync('gamedata.json', 'utf8', (err, data) => {
             if (err) {
                 console.error('Error reading file:', err);
                 return;
