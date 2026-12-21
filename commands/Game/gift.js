@@ -1,78 +1,37 @@
 import * as fs from 'node:fs'
-import { token } from '../../config.json'
-import { Client, GatewayIntentBits, SlashCommandBuilder } from 'discord.js'
+import * as config from '../../config.json' with { type: 'json' }
+import * as dc from 'discord.js'
 import * as google from 'googleapis'
 import * as TTT from '../../TTTLib.js'
 
-    export const data = new SlashCommandBuilder().setName('gift').setDescription('COST - XAP, XHP, GIFTS SOMETHING TO THE PLAYER WITH THE SPECIFIED EMOJI\n*You **CAN** die from this*').addIntegerOption((option) => option.setName('ap').setDescription('The amount of AP to gift').setRequired(true)).addIntegerOption((option) => option.setName('hp').setDescription('The amount of HP to gift').setRequired(true)).addStringOption((option) => option.setName('emoji').setDescription('The player to gift').setRequired(true))
+    export const data = new dc.SlashCommandBuilder().setName('gift').setDescription('COST - XAP, XHP, GIFTS SOMETHING TO THE PLAYER WITH THE SPECIFIED EMOJI\n*You **CAN** die from this*').addIntegerOption((option) => option.setName('ap').setDescription('The amount of AP to gift').setRequired(true)).addIntegerOption((option) => option.setName('hp').setDescription('The amount of HP to gift').setRequired(true)).addStringOption((option) => option.setName('emoji').setDescription('The player to gift').setRequired(true))
     export async function execute(interaction) {
-        const playerData = JSON.parse(await fs.readFileSync(`./${interaction.user.username.toString()}.json`, 'utf8', (err, data) => {
-            if (err) {
-                console.error('Error reading file:', err);
-                return;
-            }
-                //console.log('File contents:', data);
-            }));
+        const playerData = TTT.readData(`./${interaction.user.username.toString()}.json`)
 
-        const boardstate = JSON.parse(await fs.readFileSync('boardstate.json', 'utf8', (err, data) => {
-            if (err) {
-                console.error('Error reading file:', err);
-                return;
-            }
-                //console.log('File contents:', data);
-            }));
+        const boardstate = TTT.readData('boardstate.json')
         
-        const registeredPlayers = JSON.parse(await fs.readFileSync('registeredplayers.json', 'utf8', (err, data) => {
-            if (err) {
-                console.error('Error reading file:', err);
-                return;
-            }
-                //console.log('File contents:', data);
-            }));
+        const gameData = TTT.readData('gamedata.json')
 
         const target = interaction.options.getString('emoji')
         const inputAP = interaction.options.getInteger('ap')
         const inputHP = interaction.options.getInteger('hp')
         let targetPlayer = null;
         let index = null;
-        const client = new Client({intents: [GatewayIntentBits.Guilds]});
+        const client = new dc.Client({intents: [GatewayIntentBits.Guilds]});
 
         const auth = new google.auth.GoogleAuth({
             keyFile: "googlecreds.json", 
             scopes: "https://www.googleapis.com/auth/spreadsheets"
         });
 
-        // Create client instance
-        const googleClient = await auth.getClient();
-
-        // Instance of Google Sheets API
-        const googleSheets = google.sheets({version: "v4", auth: client});
-
         // Get metadata about spreadsheet
         const spreadsheetId = "1j0YMeNDa-cIdd4QWIDdeCcgYQZvBzmm2-oU_MQJCcyo";
 
-        await client.login(token)
+        await client.login(config.token)
         
-        for (let i = 0; i < registeredPlayers.emojis.length; i++) {
-            if (registeredPlayers.emojis[i] == target) {
-                targetPlayer = registeredPlayers.players[i]
-                index = i;
-            }
-        }
-
-        if (targetPlayer == null) {
-            await interaction.reply({content: `No player is registered with ${target}`, flags: 64});
-            throw new Error("404: targetPlayer does not exist");
-        }
+        targetPlayer = TTT.getId(target)
         
-        const targetPlayerData = JSON.parse(await fs.readFileSync(`./${targetPlayer}.json`, 'utf8', (err, data) => {
-            if (err) {
-                console.error('Error reading file:', err);
-                return;
-            }
-                //console.log('File contents:', data);
-            }));
-
+        const targetPlayerData = TTT.readData(`./${targetPlayer}.json`)
 
         if (TTT.checkRange(playerData.X, playerData.Y, targetPlayerData.X, targetPlayerData.Y, playerData.R, true) && playerData.AP >= inputAP && playerData.HP >= inputHP) {
             playerData.AP -= inputAP;
@@ -81,80 +40,52 @@ import * as TTT from '../../TTTLib.js'
             playerData.HP -= inputHP;
             targetPlayerData.HP += inputHP;
 
-            try{
-                //Write the file (MUST BE SYNC)
-                fs.writeFileSync(`${interaction.user.username.toString()}.json`, JSON.stringify(playerData));
-            }
-            catch (err) {
-                console.log(err);
-            }
+            TTT.writeData(`${interaction.user.username.toString()}.json`, playerData)
 
-            try{
-                //Write the file (MUST BE SYNC)
-                fs.writeFileSync(`${targetPlayer}.json`, JSON.stringify(targetPlayerData));
-            }
-            catch (err) {
-                console.log(err);
-            }
+            TTT.writeData(`${targetPlayer}.json`, targetPlayerData)
 
-            await client.users.fetch(await client.users.fetch(targetPlayerData.ID)).then((user) => {
-                user.send(`You have recieved a gift from ${interaction.user.username}!\nHP: ${targetPlayerData.HP -= inputHP} -> ${targetPlayerData.HP += inputHP}\nAP: ${targetPlayerData.AP -= inputAP} -> ${targetPlayerData.AP += inputAP}`);
-            });
+            TTT.send(`You have recieved a gift from ${interaction.user.username}!\nHP: ${targetPlayerData.HP -= inputHP} -> ${targetPlayerData.HP += inputHP}\nAP: ${targetPlayerData.AP -= inputAP} -> ${targetPlayerData.AP += inputAP}`, client, targetPlayerData.ID)
 
-            await interaction.reply({content: `You gave a gift to ${targetPlayer}!`, flags: 64});
+            TTT.reply(`You gave a gift to ${targetPlayer}!`, 64)
 
+            // If they kill themself
             if (playerData.HP <= 0) {
                 boardstate.values[playerData.Y][playerData.X] = "";
                 fs.unlinkSync(`${interaction.user.username}.json`);
 
-                for (let i = 0; i < registeredPlayers.emojis.length; i++) {
-                    if (registeredPlayers.emojis[i] == playerData.emoji) {
+                // Find dead player index
+                for (let i = 0; i < gameData.emojis.length; i++) {
+                    if (gameData.emojis[i] == playerData.emoji) {
                         index = i;
                     }
                 }
-                registeredPlayers.emojis.splice(index, 1);
-                registeredPlayers.players.splice(index, 1);
 
-                try{
-                    //Write the file (MUST BE SYNC)
-                    fs.writeFileSync(`boardstate.json`, JSON.stringify(boardstate));
-                }
-                catch (err) {
-                    console.log(err);
-                }
+                // Rip them out
+                gameData.emojis.splice(index, 1);
+                gameData.players.splice(index, 1);
+
+                TTT.writeData(`boardstate.json`)
     
-                try{
-                    //Write the file (MUST BE SYNC)
-                    fs.writeFileSync(`registeredplayers.json`, JSON.stringify(registeredPlayers));
-                }
-                catch (err) {
-                    console.log(err);
-                }
+                TTT.writeData(`gamedata.json`)
     
-                // Update the sheet
-                await googleSheets.spreadsheets.values.update({
-                    auth,
-                    spreadsheetId,
-                    range: "Game!A:O",
-                    valueInputOption: "USER_ENTERED", 
-                    resource: boardstate
-                })
+                TTT.updBoard(auth, spreadsheetId, boardstate)
 
-                if (registeredPlayers.players.length + 1 == 2) {
-                    await interaction.followUp({content: `${interaction.user.username} has died. ${interaction.user.username} placed ${registeredPlayers.players.length + 1}nd`});
+                // FIX THISSSS
+                if (gameData.players.length + 1 == 2) {
+                    await interaction.followUp({content: `${interaction.user.username} has died. ${interaction.user.username} placed ${gameData.players.length + 1}nd`});
                 }
 
-                else if (registeredPlayers.players.length + 1 == 3) {
-                    await interaction.followUp({content: `${interaction.user.username} has died. ${interaction.user.username} placed ${registeredPlayers.players.length + 1}rd`});
+                else if (gameData.players.length + 1 == 3) {
+                    await interaction.followUp({content: `${interaction.user.username} has died. ${interaction.user.username} placed ${gameData.players.length + 1}rd`});
                 }
 
                 else {
-                    await interaction.followUp({content: `${interaction.user.username} has died. ${interaction.user.username} placed ${registeredPlayers.players.length + 1}th`});
+                    await interaction.followUp({content: `${interaction.user.username} has died. ${interaction.user.username} placed ${gameData.players.length + 1}th`});
                 }
             }
         }
 
         else {
-            await interaction.reply({content: `${targetPlayer} is out of range`, flags: 64});
+            TTT.reply(`${targetPlayer} is out of range`, 64)
         }
     }

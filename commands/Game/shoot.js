@@ -1,150 +1,77 @@
 import * as fs from 'node:fs'
-import { token } from '../../config.json'
-import { Client, GatewayIntentBits, SlashCommandBuilder } from 'discord.js'
+import * as config from '../../config.json' with { type: 'json' }
+import * as dc from 'discord.js'
 import * as google from 'googleapis'
 import * as TTT from '../../TTTLib.js'
 
-    export const data = new SlashCommandBuilder().setName('shoot').setDescription('COST - 1AP, SHOOTS THE PLAYER WITH THE SPECIFIED EMOJI').addStringOption((option) => option.setName('emoji').setDescription('The player to shoot').setRequired(true))
-    export async function execute(interaction) {
-        const playerData = JSON.parse(await fs.readFileSync(`./${interaction.user.username.toString()}.json`, 'utf8', (err, data) => {
-            if (err) {
-                console.error('Error reading file:', err);
-                return;
-            }
-                //console.log('File contents:', data);
-            }));
-
-        const boardstate = JSON.parse(await fs.readFileSync('boardstate.json', 'utf8', (err, data) => {
-            if (err) {
-                console.error('Error reading file:', err);
-                return;
-            }
-                //console.log('File contents:', data);
-            }));
-        
-        const registeredPlayers = JSON.parse(await fs.readFileSync('gamedata.json', 'utf8', (err, data) => {
-            if (err) {
-                console.error('Error reading file:', err);
-                return;
-            }
-                //console.log('File contents:', data);
-            }));
-
-        const target = interaction.options.getString('emoji')
-        let targetPlayer = null;
-        let index = null;
-        const client = new Client({intents: [GatewayIntentBits.Guilds]});
-
-        const auth = new google.auth.GoogleAuth({
-            keyFile: "googlecreds.json", 
-            scopes: "https://www.googleapis.com/auth/spreadsheets"
-        });
-
-        // Create client instance
-        const googleClient = await auth.getClient();
-
-        // Instance of Google Sheets API
-        const googleSheets = google.sheets({version: "v4", auth: client});
-
-        // Get metadata about spreadsheet
-        const spreadsheetId = "1j0YMeNDa-cIdd4QWIDdeCcgYQZvBzmm2-oU_MQJCcyo";
-
-        await client.login(token)
-        
-        for (let i = 0; i < registeredPlayers.emojis.length; i++) {
-            if (registeredPlayers.emojis[i] == target) {
-                targetPlayer = registeredPlayers.players[i]
-                index = i;
-            }
+export const data = new dc.SlashCommandBuilder().setName('shoot').setDescription('COST - 1AP, SHOOTS THE PLAYER WITH THE SPECIFIED EMOJI').addStringOption((option) => option.setName('emoji').setDescription('The player to shoot').setRequired(true))
+export async function execute(interaction) {
+    const playerData = JSON.parse(await fs.readFileSync(`./${interaction.user.username.toString()}.json`, 'utf8', (err, data) => {
+        if (err) {
+            console.error('Error reading file:', err);
+            return;
         }
+            //console.log('File contents:', data);
+        }));
 
-        if (targetPlayer == null) {
-            await interaction.reply({content: `No player is registered with ${target}`, flags: 64});
-            throw new Error("404: targetPlayer does not exist");
-        }
-        
-        const targetPlayerData = JSON.parse(await fs.readFileSync(`./${targetPlayer}.json`, 'utf8', (err, data) => {
-            if (err) {
-                console.error('Error reading file:', err);
-                return;
-            }
-                //console.log('File contents:', data);
-            }));
-
-        if (TTT.checkRange(playerData.X, playerData.Y, targetPlayerData.X, targetPlayerData.Y, playerData.R, true) && playerData.AP > 0) {
-            playerData.AP--;
-            targetPlayerData.HP--;
-
-            try{
-                //Write the file (MUST BE SYNC)
-                fs.writeFileSync(`${interaction.user.username.toString()}.json`, JSON.stringify(playerData));
-            }
-            catch (err) {
-                console.log(err);
-            }
-
-            try{
-                //Write the file (MUST BE SYNC)
-                fs.writeFileSync(`${targetPlayer}.json`, JSON.stringify(targetPlayerData));
-            }
-            catch (err) {
-                console.log(err);
-            }
-
-            //user.send(`You have been shot! HP: ${targetPlayerData.HP + 1} -> ${targetPlayerData.HP}`)
-
-            await client.users.fetch(await client.users.fetch(targetPlayerData.ID)).then((user) => {
-                user.send(`You have been shot! HP: ${targetPlayerData.HP + 1} -> ${targetPlayerData.HP}`);
-            });
-
-            await interaction.reply({content: `You shot ${targetPlayer}!`, flags: 64});
-
-            if (targetPlayerData.HP == 0) {
-                if (registeredPlayers.players.length == 2) {
-                    await interaction.followUp({content: `${targetPlayer} was killed by ${interaction.user.username}. ${targetPlayer} placed ${registeredPlayers.players.length}nd`});
-                }
-
-                else if (registeredPlayers.players.length == 3) {
-                    await interaction.followUp({content: `${targetPlayer} was killed by ${interaction.user.username}. ${targetPlayer} placed ${registeredPlayers.players.length}rd`});
-                }
-
-                else {
-                    await interaction.followUp({content: `${targetPlayer} was killed by ${interaction.user.username}. ${targetPlayer} placed ${registeredPlayers.players.length}th`});
-                }
-
-                boardstate.values[targetPlayerData.Y][targetPlayerData.X] = "";
-                fs.unlinkSync(`${targetPlayer}.json`);
-                registeredPlayers.emojis.splice(index, 1);
-                registeredPlayers.players.splice(index, 1);
-
-                try{
-                    //Write the file (MUST BE SYNC)
-                    fs.writeFileSync(`boardstate.json`, JSON.stringify(boardstate));
-                }
-                catch (err) {
-                    console.log(err);
-                }
+    const boardstate = TTT.readData('boardstate.json')
     
-                try{
-                    //Write the file (MUST BE SYNC)
-                    fs.writeFileSync(`gamedata.json`, JSON.stringify(registeredPlayers));
-                }
-                catch (err) {
-                    console.log(err);
-                }
-    
-                // Update the sheet
-                await googleSheets.spreadsheets.values.update({
-                    auth,
-                    spreadsheetId,
-                    range: "Game!A:O",
-                    valueInputOption: "USER_ENTERED", 
-                    resource: boardstate
-                })
-            }
-        }
+    const gameData = TTT.readData('gamedata.json')
 
-        else {
-            await interaction.reply({content: `${targetPlayer} is out of range`, flags: 64});
+    const target = interaction.options.getString('emoji')
+    const client = new dc.Client({intents: [dc.GatewayIntentBits.Guilds]});
+
+    const auth = new google.auth.GoogleAuth({
+        keyFile: "googlecreds.json", 
+        scopes: "https://www.googleapis.com/auth/spreadsheets"
+    });
+
+    // Get metadata about spreadsheet
+    const spreadsheetId = "1j0YMeNDa-cIdd4QWIDdeCcgYQZvBzmm2-oU_MQJCcyo";
+
+    await client.login(config.token)
+    
+    targetPlayer = TTT.getId(target).player
+    
+    const targetPlayerData = TTT.readData(`./${targetPlayer}.json`)
+
+    if (TTT.checkRange(playerData.X, playerData.Y, targetPlayerData.X, targetPlayerData.Y, playerData.R, true) && playerData.AP > 0) {
+        playerData.AP--;
+        targetPlayerData.HP--;
+
+        TTT.writeData(`${interaction.user.username.toString()}.json`, playerData)
+
+        TTT.writeData(`${targetPlayer}.json`, targetPlayerData)
+
+        TTT.send(`You have been shot! HP: ${targetPlayerData.HP + 1} -> ${targetPlayerData.HP}`)
+
+        TTT.reply(`You shot ${targetPlayer}!`, 64)
+
+        if (targetPlayerData.HP == 0) {
+            if (gameData.players.length == 2) {
+                await interaction.followUp({content: `${targetPlayer} was killed by ${interaction.user.username}. ${targetPlayer} placed ${gameData.players.length}nd`});
+            }
+
+            else if (gameData.players.length == 3) {
+                await interaction.followUp({content: `${targetPlayer} was killed by ${interaction.user.username}. ${targetPlayer} placed ${gameData.players.length}rd`});
+            }
+
+            else {
+                await interaction.followUp({content: `${targetPlayer} was killed by ${interaction.user.username}. ${targetPlayer} placed ${gameData.players.length}th`});
+            }
+
+            boardstate.values[targetPlayerData.Y][targetPlayerData.X] = "";
+            fs.unlinkSync(`${targetPlayer}.json`);
+            gameData.emojis.splice(index, 1);
+            gameData.players.splice(index, 1);
+
+            TTT.updBoard(auth, spreadsheetId, boardstate)
+
+            TTT.writeData(`gamedata.json`, gameData)
         }
     }
+
+    else {
+        TTT.reply(`${targetPlayer} is out of range`, 64)
+    }
+}

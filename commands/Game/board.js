@@ -1,8 +1,7 @@
-const { SlashCommandBuilder } = require('discord.js');
+import * as dc from 'discord.js'
+import * as TTT from '../../TTTLib.js'
 
-module.exports = {
-    data: new SlashCommandBuilder().setName('board').setDescription('Replies with the board sheet'),
-    async execute(interaction) {
-        await interaction.reply({content: 'https://docs.google.com/spreadsheets/d/1j0YMeNDa-cIdd4QWIDdeCcgYQZvBzmm2-oU_MQJCcyo/edit?usp=sharing', flags: 64});
-    },
-};
+export const data = new dc.SlashCommandBuilder().setName('board').setDescription('Replies with the board sheet')
+export async function execute() {
+    TTT.reply('https://docs.google.com/spreadsheets/d/1j0YMeNDa-cIdd4QWIDdeCcgYQZvBzmm2-oU_MQJCcyo/edit?usp=sharing', 64)
+}

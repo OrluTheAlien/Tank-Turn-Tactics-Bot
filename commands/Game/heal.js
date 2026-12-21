@@ -1,36 +1,21 @@
-const { SlashCommandBuilder } = require('discord.js');
-const fs = require('node:fs');
-const {google} = require("googleapis")
+import * as dc from 'discord.js'
+import * as TTT from '../../TTTLib.js'
 
-module.exports = {
-    data: new SlashCommandBuilder().setName('heal').setDescription('COST - 4AP, GIVES YOU 1 HP'),
-    async execute(interaction) {
-        const playerData = JSON.parse(await fs.readFileSync(`./${interaction.user.username.toString()}.json`, 'utf8', (err, data) => {
-            if (err) {
-                console.error('Error reading file:', err);
-                return;
-            }
-                //console.log('File contents:', data);
-            }));
 
-        if (playerData.AP >= 4) {
-            playerData.HP++;
-            playerData.AP -= 4;
+export const data = new dc.SlashCommandBuilder().setName('heal').setDescription('COST - 4AP, GIVES YOU 1 HP')
+export async function execute(interaction) {
+    const playerData = TTT.readData(`./${interaction.user.username.toString()}.json`)
 
-            try{
-                //Write the file (MUST BE SYNC)
-                fs.writeFileSync(`./${interaction.user.username.toString()}.json`, JSON.stringify(playerData));
-            }
-            catch (err) {
-                console.log(err);
-            }
+    if (playerData.AP >= 4) {
+        playerData.HP++;
+        playerData.AP -= 4;
 
-            await interaction.reply({content: `${interaction.user.username}'s range was increased from ${(playerData.HP - 1)} to ${playerData.HP}`, flags: 64});
-        }
+        TTT.writeData(`./${interaction.user.username.toString()}.json`, playerData)
 
-        else {
-            await interaction.reply({content: 'Did not increase ' + interaction.user.username.toString() + "'s HP , you do not have enough AP", flags: 64});
-        }
-        
-    },
-};
+        TTT.reply(`${interaction.user.username}'s range was increased from ${(playerData.HP - 1)} to ${playerData.HP}`, 64)
+    }
+
+    else {
+        TTT.reply("Did not increase " + interaction.user.username.toString() + "'s HP , you do not have enough AP", 64)
+    }
+}

@@ -1,200 +1,79 @@
-const { SlashCommandBuilder } = require('discord.js');
-const fs = require('node:fs');
-const {google} = require("googleapis")
+import * as dc from 'discord.js'
+import * as google from 'googleapis'
+import * as TTT from '../../TTTLib.js'
 
-module.exports = {
-    data: new SlashCommandBuilder().setName('move').setDescription('COST - 1AP, MOVES THE PLAYER UP, DOWN, LEFT, OR RIGHT').addStringOption((option) => option.setName('dir').setDescription('The direction to move').addChoices({name: 'UP', value: 'UP'}, {name: 'DOWN', value: 'DOWN'}, {name: 'LEFT', value: 'LEFT'}, {name: 'RIGHT', value: 'RIGHT'}).setRequired(true)),
-    async execute(interaction) {
-        const dir = interaction.options.getString('dir')
-        const boardstate = JSON.parse(await fs.readFileSync('boardstate.json', 'utf8', (err, data) => {
-            if (err) {
-                console.error('Error reading file:', err);
-                return;
-            }
-                //console.log('File contents:', data);
-            }));
+export const data = new dc.SlashCommandBuilder().setName('move').setDescription('COST - 1AP, MOVES THE PLAYER UP, DOWN, LEFT, OR RIGHT').addStringOption((option) => option.setName('dir').setDescription('The direction to move').addChoices({name: 'UP', value: 'UP'}, {name: 'DOWN', value: 'DOWN'}, {name: 'LEFT', value: 'LEFT'}, {name: 'RIGHT', value: 'RIGHT'}).setRequired(true))
+export async function execute(interaction) {
+    const dir = interaction.options.getString('dir')
+    const boardstate = TTT.readData('boardstate.json')
 
-        const playerData = JSON.parse(await fs.readFileSync(`./${interaction.user.username.toString()}.json`, 'utf8', (err, data) => {
-            if (err) {
-                console.error('Error reading file:', err);
-                return;
-            }
-                //console.log('File contents:', data);
-            }));
+    const playerData = TTT.readData(`./${interaction.user.username.toString()}.json`)
 
-        const auth = new google.auth.GoogleAuth({
-            keyFile: "googlecreds.json", 
-            scopes: "https://www.googleapis.com/auth/spreadsheets"
-        });
+    const auth = new google.auth.GoogleAuth({
+        keyFile: "googlecreds.json", 
+        scopes: "https://www.googleapis.com/auth/spreadsheets"
+    });
 
-        // Create client instance
-        const client = await auth.getClient();
+    // Get metadata about spreadsheet
+    const spreadsheetId = "1j0YMeNDa-cIdd4QWIDdeCcgYQZvBzmm2-oU_MQJCcyo";
 
-        // Instance of Google Sheets API
-        const googleSheets = google.sheets({version: "v4", auth: client});
-
-        // Get metadata about spreadsheet
-        const spreadsheetId = "1j0YMeNDa-cIdd4QWIDdeCcgYQZvBzmm2-oU_MQJCcyo";
-
-        if (playerData.AP >= 1){
-            if (dir == "UP" && (playerData.Y - 1) >= 0) {
-                boardstate.values[playerData.Y][playerData.X] = "";
-                playerData.Y--;
-                playerData.AP--;
-                boardstate.values[playerData.Y][playerData.X] = playerData.emoji;
-
-                // Update boardstate
-            try{
-                //Write the file (MUST BE SYNC)
-                fs.writeFileSync(`boardstate.json`, JSON.stringify(boardstate));
-            }
-            catch (err) {
-                console.log(err);
-            }
-            
-            // Clear row(s) on spreadsheet
-            await googleSheets.spreadsheets.values.clear({
-                spreadsheetId, 
-                range: "Game!A:O"
-            })
+    if (playerData.AP >= 1){
+        if (dir == "UP" && (playerData.Y - 1) >= 0) {
+            boardstate.values[playerData.Y][playerData.X] = "";
+            playerData.Y--;
+            playerData.AP--;
+            boardstate.values[playerData.Y][playerData.X] = playerData.emoji;
 
             // Update the sheet
-            await googleSheets.spreadsheets.values.update({
-                auth,
-                spreadsheetId,
-                range: "Game!A:O",
-                valueInputOption: "USER_ENTERED", 
-                resource: boardstate
-            })
-                try{
-                //Write the file (MUST BE SYNC)
-                fs.writeFileSync(`${interaction.user.username.toString()}.json`, JSON.stringify(playerData));
-                }
-                catch (err) {
-                    console.log(err);
-                }
-            }
+            TTT.updBoard(auth, spreadsheetId, boardstate)
 
-            else if (dir == "DOWN" && (playerData.Y + 1) <= 14) {
-                boardstate.values[playerData.Y][playerData.X] = "";
-                playerData.Y++;
-                playerData.AP--;
-                boardstate.values[playerData.Y][playerData.X] = playerData.emoji;
-
-                // Update boardstate
-            try{
-                //Write the file (MUST BE SYNC)
-                fs.writeFileSync(`boardstate.json`, JSON.stringify(boardstate));
-            }
-            catch (err) {
-                console.log(err);
-            }
-            
-            // Clear row(s) on spreadsheet
-            await googleSheets.spreadsheets.values.clear({
-                spreadsheetId, 
-                range: "Game!A:O"
-            })
-
-            // Update the sheet
-            await googleSheets.spreadsheets.values.update({
-                auth,
-                spreadsheetId,
-                range: "Game!A:O",
-                valueInputOption: "USER_ENTERED", 
-                resource: boardstate
-            })
-                try{
-                //Write the file (MUST BE SYNC)
-                fs.writeFileSync(`${interaction.user.username.toString()}.json`, JSON.stringify(playerData));
-                }
-                catch (err) {
-                    console.log(err);
-                }
-            }
-
-            else if (dir == "LEFT" && (playerData.X - 1) >= 0) {
-                boardstate.values[playerData.Y][playerData.X] = "";
-                playerData.X--;
-                playerData.AP--;
-                boardstate.values[playerData.Y][playerData.X] = playerData.emoji;
-
-                // Update boardstate
-            try{
-                //Write the file (MUST BE SYNC)
-                fs.writeFileSync(`boardstate.json`, JSON.stringify(boardstate));
-            }
-            catch (err) {
-                console.log(err);
-            }
-            
-            // Clear row(s) on spreadsheet
-            await googleSheets.spreadsheets.values.clear({
-                spreadsheetId, 
-                range: "Game!A:O"
-            })
-
-            // Update the sheet
-            await googleSheets.spreadsheets.values.update({
-                auth,
-                spreadsheetId,
-                range: "Game!A:O",
-                valueInputOption: "USER_ENTERED", 
-                resource: boardstate
-            })
-                try{
-                //Write the file (MUST BE SYNC)
-                fs.writeFileSync(`${interaction.user.username.toString()}.json`, JSON.stringify(playerData));
-                }
-                catch (err) {
-                    console.log(err);
-                }
-            }
-
-            else if ((playerData.X + 1) <= 14){
-                boardstate.values[playerData.Y][playerData.X] = "";
-                playerData.X++;
-                playerData.AP--;
-                boardstate.values[playerData.Y][playerData.X] = playerData.emoji;
-
-                // Update boardstate
-            try{
-                //Write the file (MUST BE SYNC)
-                fs.writeFileSync(`boardstate.json`, JSON.stringify(boardstate));
-            }
-            catch (err) {
-                console.log(err);
-            }
-            
-            // Clear row(s) on spreadsheet
-            await googleSheets.spreadsheets.values.clear({
-                spreadsheetId, 
-                range: "Game!A:O"
-            })
-
-            // Update the sheet
-            await googleSheets.spreadsheets.values.update({
-                auth,
-                spreadsheetId,
-                range: "Game!A:O",
-                valueInputOption: "USER_ENTERED", 
-                resource: boardstate
-            })
-                try{
-                //Write the file (MUST BE SYNC)
-                fs.writeFileSync(`${interaction.user.username.toString()}.json`, JSON.stringify(playerData));
-                }
-                catch (err) {
-                    console.log(err);
-                }
-            }
-
-            await interaction.reply({content: 'Moved ' + interaction.user.username.toString() + " " + dir, flags: 64});
+            // Update player data
+            TTT.writeData(`${interaction.user.username.toString()}.json`, playerData)
         }
 
-        else {
-            await interaction.reply({content: 'Did not move ' + interaction.user.username.toString() + ", you do not have enough AP", flags: 64});
+        else if (dir == "DOWN" && (playerData.Y + 1) <= 14) {
+            boardstate.values[playerData.Y][playerData.X] = "";
+            playerData.Y++;
+            playerData.AP--;
+            boardstate.values[playerData.Y][playerData.X] = playerData.emoji;
+
+            // Update the sheet
+            TTT.updBoard(auth, spreadsheetId, boardstate)
+
+            // Update player data
+            TTT.writeData(`${interaction.user.username.toString()}.json`, playerData)
         }
-        
-    },
-};
+
+        else if (dir == "LEFT" && (playerData.X - 1) >= 0) {
+            boardstate.values[playerData.Y][playerData.X] = "";
+            playerData.X--;
+            playerData.AP--;
+            boardstate.values[playerData.Y][playerData.X] = playerData.emoji;
+
+            // Update the sheet
+            TTT.updBoard(auth, spreadsheetId, boardstate)
+
+            // Update player data
+            TTT.writeData(`${interaction.user.username.toString()}.json`, playerData)
+        }
+
+        else if ((playerData.X + 1) <= 14){
+            boardstate.values[playerData.Y][playerData.X] = "";
+            playerData.X++;
+            playerData.AP--;
+            boardstate.values[playerData.Y][playerData.X] = playerData.emoji;
+
+            // Update the sheet
+            TTT.updBoard(auth, spreadsheetId, boardstate)
+
+            // Update player data
+            TTT.writeData(`${interaction.user.username.toString()}.json`, playerData)
+        }
+
+        TTT.reply('Moved ' + interaction.user.username.toString() + " " + dir, 64)
+    }
+
+    else {
+        TTT.reply('Did not move ' + interaction.user.username.toString() + ", you do not have enough AP", 64)
+    }
+}

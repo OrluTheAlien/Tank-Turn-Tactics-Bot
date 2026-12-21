@@ -1,24 +1,16 @@
-const { SlashCommandBuilder } = require('discord.js');
-const fs = require('node:fs');
+import * as dc from 'discord.js'
+import * as TTT from '../../TTTLib.js'
 
-module.exports = {
-	data: new SlashCommandBuilder().setName('players').setDescription('List the players registered, and their emojis'),
-	async execute(interaction) {
+export const data = new dc.SlashCommandBuilder().setName('players').setDescription('List the players registered, and their emojis')
+export async function execute() {
 
-        const registeredPlayers = JSON.parse(await fs.readFileSync('gamedata.json', 'utf8', (err, data) => {
-        if (err) {
-            console.error('Error reading file:', err);
-            return;
-        }
-            //console.log('File contents:', data);
-        }));
+    const gameData = TTT.readData('gamedata.json')
 
-		let playerlist = "**Registered players:**\n\n"
+    let playerlist = "**Registered players:**\n\n"
 
-        for (let i = 0; i < registeredPlayers.emojis.length; i++) {
-            playerlist = playerlist + `${registeredPlayers.players[i]}: ${registeredPlayers.emojis[i]}\n`
-        }
+    for (let i = 0; i < gameData.emojis.length; i++) {
+        playerlist = playerlist + `${gameData.players[i]}: ${gameData.emojis[i]}\n`
+    }
 
-		await interaction.reply({content: playerlist, flags: 64});
-	},
-};
+    TTT.reply(playerlist, 64)
+}

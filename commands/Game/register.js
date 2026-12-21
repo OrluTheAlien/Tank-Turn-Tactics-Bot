@@ -1,10 +1,10 @@
-const { SlashCommandBuilder } = require('discord.js');
-const fs = require('node:fs');
-const {google} = require("googleapis")
+import * as dc from 'discord.js'
+import * as google from 'googleapis'
+import * as TTT from '../../TTTLib.js'
 
-module.exports = {
-	data: new SlashCommandBuilder().setName('register').setDescription('Register the user for the game').addStringOption((option) => option.setName('emoji').setDescription('The emoji that will represent you in game').setMaxLength(2).setRequired(true)),
-	async execute(interaction) {
+
+	export const data = new dc.SlashCommandBuilder().setName('register').setDescription('Register the user for the game').addStringOption((option) => option.setName('emoji').setDescription('The emoji that will represent you in game').setMaxLength(2).setRequired(true))
+	export async function execute(interaction) {
 
         const emoji = interaction.options.getString('emoji')
         const randomY = Math.floor(Math.random() * 14)
@@ -25,92 +25,30 @@ module.exports = {
             scopes: "https://www.googleapis.com/auth/spreadsheets"
         });
 
-        // Create client instance
-        const client = await auth.getClient();
-
-        // Instance of Google Sheets API
-        const googleSheets = google.sheets({version: "v4", auth: client});
-
         // Get metadata about spreadsheet
         const spreadsheetId = "1j0YMeNDa-cIdd4QWIDdeCcgYQZvBzmm2-oU_MQJCcyo";
 
-        //const getRows = await googleSheets.spreadsheets.values.get({
-        //    auth, 
-        //    spreadsheetId, 
-        //    range: "Game", 
-        //})
+        const boardstate = TTT.readData('boardstate.json')
 
-        //console.log(getRows.data);
+        const gameData = TTT.readData('gamedata.json')
 
-        const boardstate = JSON.parse(await fs.readFileSync('boardstate.json', 'utf8', (err, data) => {
-                    if (err) {
-                        console.error('Error reading file:', err);
-                        return;
-                    }
-                        //console.log('File contents:', data);
-                    }));
-
-        const registeredPlayers = JSON.parse(await fs.readFileSync('gamedata.json', 'utf8', (err, data) => {
-        if (err) {
-            console.error('Error reading file:', err);
-            return;
-        }
-            //console.log('File contents:', data);
-        }));
-
-        if (!registeredPlayers.players.includes(interaction.user.username)) {
-            // Clear row(s) on spreadsheet
-            await googleSheets.spreadsheets.values.clear({
-                spreadsheetId, 
-                range: "Game!A:O"
-            })
-
-            
+        if (!gameData.players.includes(interaction.user.username)) {
+      
             // Update the boardstate
             boardstate.values[randomX][randomY] = emoji;
-            registeredPlayers.players[registeredPlayers.players.length] = interaction.user.username;
-            registeredPlayers.emojis[registeredPlayers.emojis.length] = emoji;
+            gameData.players[gameData.players.length] = interaction.user.username;
+            gameData.emojis[gameData.emojis.length] = emoji;
 
-            try{
-                //Write the file (MUST BE SYNC)
-                fs.writeFileSync(`boardstate.json`, JSON.stringify(boardstate));
-            }
-            catch (err) {
-                console.log(err);
-            }
+            TTT.writeData(`gamedata.json`, gameData)
 
-            try{
-                //Write the file (MUST BE SYNC)
-                fs.writeFileSync(`gamedata.json`, JSON.stringify(registeredPlayers));
-            }
-            catch (err) {
-                console.log(err);
-            }
+            TTT.writeData(`./${interaction.user.username.toString()}.json`, content)
 
-            // Update the sheet
-            await googleSheets.spreadsheets.values.update({
-                auth,
-                spreadsheetId,
-                range: "Game!A:O",
-                valueInputOption: "USER_ENTERED", 
-                resource: boardstate
-            })
-
-            // interaction.user is the object representing the User who ran the command
-            // interaction.member is the GuildMember object, which represents the user in the specific guild
-            try{
-                //Write the file (MUST BE SYNC)
-                fs.writeFileSync(`./${interaction.user.username.toString()}.json`, content);
-            }
-            catch (err) {
-                console.log(err);
-            }
+            TTT.updBoard(auth, spreadsheetId, boardstate)
             
-            await interaction.reply({ content: `${interaction.user.username} is now registered with ${emoji}`, flags: 64})
+            TTT.reply(`You have now registered with ${emoji}`, 64)
         }
 
         else {
-            await interaction.reply({ content: `${interaction.user.username} has already registered, please contact admin if you'd like to register again`, flags: 64})
+            TTT.reply(`${interaction.user.username} has already registered, please contact admin if you'd like to register again`, 64)
         }
 	}
-};

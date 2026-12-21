@@ -10,6 +10,7 @@
     "type": "git",
     "url": "git+https://github.com/OrluTheAlien/Tank-Turn-Tactics-Bot.git"
   },
+  "type": "module",
   "license": "ISC",
   "author": "OrluTheAlien",
   "main": "index.js",
