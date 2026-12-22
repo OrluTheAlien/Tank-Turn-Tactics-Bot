@@ -1,21 +1,19 @@
-// Require the necessary discord.js classes
-const fs = require('node:fs');
-const path = require('node:path')
-const { Client, Collection, Events, GatewayIntentBits, MessageFlags } = require('discord.js');
-const { token } = require('./config.json');
-const { exec } = require('node:child_process');
+import * as fs from 'node:fs'
+import * as path from 'node:path'
+import * as dc from 'discord.js'
+import * as config from './config.json' with { type: 'json' }
 
 // Create a new client instance
-const client = new Client({intents: [GatewayIntentBits.Guilds]});
+const client = new dc.Client({intents: [GatewayIntentBits.Guilds]});
 
 // When the client is ready, run this code (only once).
 // The distinction between `client: Client<boolean>` and `readyClient: Client<true>` is important for TypeScript developers.
 // It makes some properties non-nullable.
-client.once(Events.ClientReady, (readyClient) => {
+client.once(dc.Events.ClientReady, (readyClient) => {
 	console.log(`Ready! Logged in as ${readyClient.user.tag}`);
 });
 
-client.commands = new Collection();
+client.commands = new dc.Collection();
 
 const foldersPath = path.join(__dirname, 'commands');
 const commandFolders = fs.readdirSync(foldersPath);
@@ -34,7 +32,7 @@ for (const folder of commandFolders) {
 	}
 }
 
-client.on(Events.InteractionCreate, async (interaction) => {
+client.on(dc.Events.InteractionCreate, async (interaction) => {
 	if (!interaction.isChatInputCommand()) return;
 	const command = interaction.client.commands.get(interaction.commandName);
 
@@ -61,15 +59,5 @@ client.on(Events.InteractionCreate, async (interaction) => {
 	}
 });
 
-// Log in to Discord with your client's token
-client.login(token);
-
-/*
-try {
-	console.log("Running iterate.js")
-	exec("node iterate.js")
-}
-catch (error){
-	console.log("Failed to run iterate.js")
-}
-*/
+// Log in to Discord with your client's config.token
+client.login(config.token);

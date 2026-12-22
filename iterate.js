@@ -1,71 +1,50 @@
-const fs = require('node:fs');
-const {google} = require("googleapis")
-const { token } = require('./config.json');
+import * as config from './config.json' with { type: 'json' }
+import * as dc from 'discord.js'
+import * as TTT from './TTTLib.js'
 
-const registeredPlayers = JSON.parse(fs.readFileSync('registeredPlayers.json', 'utf8', (err, data) => {
-    if (err) {
-        console.error('Error reading file:', err);
-        return;
-    }
-        //console.log('File contents:', data);
-    }));
+const gameData = TTT.readData('gamedata.json')
 
 let timeSaver = true;
 // Instance of Google Sheets API
 
-const { Client, GatewayIntentBits } = require('discord.js');
-
-const client = new Client({
-    intents: [GatewayIntentBits.Guilds]
+const client = new dc.Client({
+    intents: [dc.GatewayIntentBits.Guilds]
 });
 
-client.login(token);
+client.login(config.token);
 
-function iterate() {
+async function iterate() {
     var date = new Date(); // Create a Date object to find out what time it is
     if(date.getHours() === 17 && date.getMinutes() === 0){ // Check the time
 		console.log(date.getHours() + " " + date.getMinutes())
-        registeredPlayers.day++
+        // Iterate the day
+        gameData.day++
 
-        try{
-            //Write the file (MUST BE SYNC)
-            fs.writeFileSync(`registeredPlayers.json`, JSON.stringify(registeredPlayers));
-        }
-        catch (err) {
-            console.log(err);
-        }
+        TTT.writeData(`gameData.json`, gameData)
 
-        for (let i = 0; i < registeredPlayers.players.length; i++) {
-            const targetPlayerData = JSON.parse(fs.readFileSync(`./${registeredPlayers.players[i]}.json`, 'utf8', (err, data) => {
-                if (err) {
-                    console.error('Error reading file:', err);
-                    return;
-                }
-                    //console.log('File contents:', data);
-                }));
+        // Increase everyone's AP
+        for (let i = 0; i < gameData.players.length; i++) {
+            const targetPlayerData = TTT.readData(`./${gameData.players[i]}.json`)
 
             targetPlayerData.AP++;
-            console.log(registeredPlayers.players[i])
+            console.log(gameData.players[i])
 
-            try{
-                //Write the file (MUST BE SYNC)
-                fs.writeFileSync(`${registeredPlayers.players[i]}.json`, JSON.stringify(targetPlayerData));
-            }
-            catch (err) {
-                console.log(err);
-            }
+            TTT.writeData(`${gameData.players[i]}.json`, targetPlayerData)
         }
 
-        client.once('clientReady', async () => {
-            try {
-                // Replace with your actual Channel ID
-                const channel = await client.channels.fetch('1574602987836547156');
-                await channel.send('@everyone AP HAS BEEN GIVEN');
 
-            } catch (error) {
-                console.error('Could not send message:', error);
-            }
-            });
+        try {
+            // Replace with your actual Channel ID
+            // General: 1574602987836547156
+            // Dev Testing: 1583944643614089276
+            const channel = await client.channels.fetch('1583944643614089276');
+            // Make a bunch of different messages this could be? "YOUR STEP IS LIGHTER THAN EVER, +1 AP"
+            await channel.send('@everyone AP HAS BEEN GIVEN');
+
+        } catch (error) {
+            console.error('Could not send message:', error);
+        }
+            
 	}
     else {
         console.log(date.getHours() + " " + date.getMinutes())
@@ -79,7 +58,7 @@ iterate()
 while (true) {
     var date = new Date(); // Create a Date object to find out what time it is
     currentTime = date.getHours() + " " + date.getMinutes()
-    if (registeredPlayers.players.length > 1 && timeSaver != currentTime) {
+    if (gameData.players.length > 1 && timeSaver != currentTime) {
         iterate()
     }
 }

@@ -25,7 +25,7 @@ export function checkRange(centerX, centerY, checkX, checkY, radius, checkLOS) {
  * @param {string} id 
  */
 export async function readData(id) {
-    JSON.parse(await fs.readFileSync(id, 'utf8', (err, data) => {
+    return JSON.parse(await fs.readFileSync(id, 'utf8', (err, data) => {
         if (err) {
             console.error('Error reading file:', err);
             return;
