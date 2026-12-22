@@ -1,7 +1,7 @@
 import { Client } from 'discord.js';
 import * as fs from 'node:fs'
 
-const gameData = readData('./gamedata')
+const gameData = readData('./gamedata.json')
 
 /** 
  * Checks if (checkX, checkY) is within a circle of radius radius centered at (centerX, centerY). If checkLOS is true, it will check line of sight 
@@ -21,7 +21,7 @@ export function checkRange(centerX, centerY, checkX, checkY, radius, checkLOS) {
 }
 
 /**
- * Reads JSON data from id
+ * Reads JSON data from id (USE AWAIT)
  * @param {string} id 
  */
 export async function readData(id) {
@@ -54,7 +54,7 @@ export async function writeData(id, data) {
  * @param {string} content 
  * @param {integer} flags 
  */
-export async function reply(content, flags) {
+export async function reply(interaction, content, flags) {
     await interaction.reply({content: content, flags: flags});
 }
 

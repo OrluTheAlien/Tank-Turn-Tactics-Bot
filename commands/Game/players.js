@@ -2,9 +2,9 @@ import * as dc from 'discord.js'
 import * as TTT from '../../TTTLib.js'
 
 export const data = new dc.SlashCommandBuilder().setName('players').setDescription('List the players registered, and their emojis')
-export async function execute() {
+export async function execute(interaction) {
 
-    const gameData = TTT.readData('gamedata.json')
+    const gameData = await TTT.readData('gamedata.json')
 
     let playerlist = "**Registered players:**\n\n"
 
@@ -12,5 +12,5 @@ export async function execute() {
         playerlist = playerlist + `${gameData.players[i]}: ${gameData.emojis[i]}\n`
     }
 
-    TTT.reply(playerlist, 64)
+    TTT.reply(interaction, playerlist, 64)
 }

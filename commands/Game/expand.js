@@ -3,7 +3,7 @@ import * as TTT from '../../TTTLib.js'
 
 export const data = new dc.SlashCommandBuilder().setName('expand').setDescription('COST - 2AP, EXPANDS YOUR RANGE BY 1 TILE')
 export async function execute(interaction) {
-    const playerData = TTT.readData(`./${interaction.user.username.toString()}.json`)
+    const playerData = await TTT.readData(`./${interaction.user.username.toString()}.json`)
 
     if (playerData.AP >= 2) {
         playerData.R++;
@@ -11,10 +11,10 @@ export async function execute(interaction) {
 
         TTT.writeData(`./${interaction.user.username.toString()}.json`, playerData)
 
-        TTT.reply(`${interaction.user.username}'s range was increased from ${(playerData.R - 1)} to ${playerData.R}`, 64)
+        TTT.reply(interaction, `${interaction.user.username}'s range was increased from ${(playerData.R - 1)} to ${playerData.R}`, 64)
     }
 
     else {
-        TTT.reply('Did not increase ' + interaction.user.username.toString() + "'s range , you do not have enough AP", 64)
+        TTT.reply(interaction, 'Did not increase ' + interaction.user.username.toString() + "'s range , you do not have enough AP", 64)
     }
 }

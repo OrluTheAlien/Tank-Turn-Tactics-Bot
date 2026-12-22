@@ -28,9 +28,9 @@ import * as TTT from '../../TTTLib.js'
         // Get metadata about spreadsheet
         const spreadsheetId = "1j0YMeNDa-cIdd4QWIDdeCcgYQZvBzmm2-oU_MQJCcyo";
 
-        const boardstate = TTT.readData('boardstate.json')
+        const boardstate = await TTT.readData('boardstate.json')
 
-        const gameData = TTT.readData('gamedata.json')
+        const gameData = await TTT.readData('gamedata.json')
 
         if (!gameData.players.includes(interaction.user.username)) {
       
@@ -45,10 +45,10 @@ import * as TTT from '../../TTTLib.js'
 
             TTT.updBoard(auth, spreadsheetId, boardstate)
             
-            TTT.reply(`You have now registered with ${emoji}`, 64)
+            TTT.reply(interaction, `You have now registered with ${emoji}`, 64)
         }
 
         else {
-            TTT.reply(`${interaction.user.username} has already registered, please contact admin if you'd like to register again`, 64)
+            TTT.reply(interaction, `${interaction.user.username} has already registered, please contact admin if you'd like to register again`, 64)
         }
 	}

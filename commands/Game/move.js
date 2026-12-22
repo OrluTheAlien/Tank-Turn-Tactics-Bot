@@ -5,9 +5,9 @@ import * as TTT from '../../TTTLib.js'
 export const data = new dc.SlashCommandBuilder().setName('move').setDescription('COST - 1AP, MOVES THE PLAYER UP, DOWN, LEFT, OR RIGHT').addStringOption((option) => option.setName('dir').setDescription('The direction to move').addChoices({name: 'UP', value: 'UP'}, {name: 'DOWN', value: 'DOWN'}, {name: 'LEFT', value: 'LEFT'}, {name: 'RIGHT', value: 'RIGHT'}).setRequired(true))
 export async function execute(interaction) {
     const dir = interaction.options.getString('dir')
-    const boardstate = TTT.readData('boardstate.json')
+    const boardstate = await TTT.readData('boardstate.json')
 
-    const playerData = TTT.readData(`./${interaction.user.username.toString()}.json`)
+    const playerData = await TTT.readData(`./${interaction.user.username.toString()}.json`)
 
     const auth = new google.auth.GoogleAuth({
         keyFile: "googlecreds.json", 
@@ -70,10 +70,10 @@ export async function execute(interaction) {
             TTT.writeData(`${interaction.user.username.toString()}.json`, playerData)
         }
 
-        TTT.reply('Moved ' + interaction.user.username.toString() + " " + dir, 64)
+        TTT.reply(interaction, 'Moved ' + interaction.user.username.toString() + " " + dir, 64)
     }
 
     else {
-        TTT.reply('Did not move ' + interaction.user.username.toString() + ", you do not have enough AP", 64)
+        TTT.reply(interaction, 'Did not move ' + interaction.user.username.toString() + ", you do not have enough AP", 64)
     }
 }

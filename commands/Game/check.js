@@ -4,8 +4,8 @@ import * as TTT from '../../TTTLib.js'
 
 export const data = new dc.SlashCommandBuilder().setName('check').setDescription('Check what players would be within your range at (X, Y)').addIntegerOption((option) => option.setName('x').setDescription('The X to check (1 is to A)').setMaxValue(15).setRequired(true)).addIntegerOption((option) => option.setName('y').setDescription('The Y to check (1 is 1)').setMaxValue(15).setRequired(true))
 export async function execute(interaction) {
-    const playerData = TTT.readData(`./${interaction.user.username.toString()}.json`)
-    const boardstate = TTT.readData('boardstate.json')
+    const playerData = await TTT.readData(`./${interaction.user.username.toString()}.json`)
+    const boardstate = await TTT.readData('boardstate.json')
 
     const inputX = interaction.options.getInteger('x')
     const inputY = interaction.options.getInteger('y')
@@ -24,9 +24,9 @@ export async function execute(interaction) {
     }
 
     if (inRange.length > 0) {
-        TTT.reply(inRange.toString() + " would be in range", 64)
+        TTT.reply(interaction, inRange.toString() + " would be in range", 64)
     }
     else {
-        TTT.reply("No players are in range at " + inputX + " " + inputY)
+        TTT.reply(interaction, "No players are in range at " + inputX + " " + inputY)
     }
 }

@@ -1,8 +1,8 @@
-import * as config from './config.json' with { type: 'json' }
 import * as dc from 'discord.js'
 import * as TTT from './TTTLib.js'
 
-const gameData = TTT.readData('gamedata.json')
+const config = await TTT.readData("./config.json")
+const gameData = await TTT.readData('gamedata.json')
 
 let timeSaver = true;
 // Instance of Google Sheets API

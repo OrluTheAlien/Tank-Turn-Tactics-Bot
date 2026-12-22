@@ -12,10 +12,10 @@ export async function execute(interaction) {
 
         TTT.writeData(`./${interaction.user.username.toString()}.json`, playerData)
 
-        TTT.reply(`${interaction.user.username}'s range was increased from ${(playerData.HP - 1)} to ${playerData.HP}`, 64)
+        TTT.reply(interaction, `${interaction.user.username}'s range was increased from ${(playerData.HP - 1)} to ${playerData.HP}`, 64)
     }
 
     else {
-        TTT.reply("Did not increase " + interaction.user.username.toString() + "'s HP , you do not have enough AP", 64)
+        TTT.reply(interaction, "Did not increase " + interaction.user.username.toString() + "'s HP , you do not have enough AP", 64)
     }
 }

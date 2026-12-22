@@ -1,22 +1,17 @@
 import * as fs from 'node:fs'
-import * as config from '../../config.json' with { type: 'json' }
 import * as dc from 'discord.js'
 import * as google from 'googleapis'
 import * as TTT from '../../TTTLib.js'
 
+const config = await TTT.readData('./config.json')
+
 export const data = new dc.SlashCommandBuilder().setName('shoot').setDescription('COST - 1AP, SHOOTS THE PLAYER WITH THE SPECIFIED EMOJI').addStringOption((option) => option.setName('emoji').setDescription('The player to shoot').setRequired(true))
 export async function execute(interaction) {
-    const playerData = JSON.parse(await fs.readFileSync(`./${interaction.user.username.toString()}.json`, 'utf8', (err, data) => {
-        if (err) {
-            console.error('Error reading file:', err);
-            return;
-        }
-            //console.log('File contents:', data);
-        }));
+    const playerData = await TTT.readData(`./${interaction.user.username.toString()}.json`)
 
-    const boardstate = TTT.readData('boardstate.json')
+    const boardstate = await TTT.readData('boardstate.json')
     
-    const gameData = TTT.readData('gamedata.json')
+    const gameData = await TTT.readData('gamedata.json')
 
     const target = interaction.options.getString('emoji')
     const client = new dc.Client({intents: [dc.GatewayIntentBits.Guilds]});
@@ -31,9 +26,9 @@ export async function execute(interaction) {
 
     await client.login(config.token)
     
-    targetPlayer = TTT.getId(target).player
+    targetPlayer = await TTT.getId(target).player
     
-    const targetPlayerData = TTT.readData(`./${targetPlayer}.json`)
+    const targetPlayerData = await TTT.readData(`./${targetPlayer}.json`)
 
     if (TTT.checkRange(playerData.X, playerData.Y, targetPlayerData.X, targetPlayerData.Y, playerData.R, true) && playerData.AP > 0) {
         playerData.AP--;
@@ -45,7 +40,7 @@ export async function execute(interaction) {
 
         TTT.send(`You have been shot! HP: ${targetPlayerData.HP + 1} -> ${targetPlayerData.HP}`)
 
-        TTT.reply(`You shot ${targetPlayer}!`, 64)
+        TTT.reply(interaction, `You shot ${targetPlayer}!`, 64)
 
         if (targetPlayerData.HP == 0) {
             if (gameData.players.length == 2) {
@@ -72,6 +67,6 @@ export async function execute(interaction) {
     }
 
     else {
-        TTT.reply(`${targetPlayer} is out of range`, 64)
+        TTT.reply(interaction, `${targetPlayer} is out of range`, 64)
     }
 }

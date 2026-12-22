@@ -5,7 +5,7 @@ import * as path from 'node:path'
 import * as url from 'node:url'
 import * as TTT from './TTTLib.js'
 
-const config = TTT.readData('./config.json')
+const config = await TTT.readData("./config.json")
 
 const commands = [];
 
@@ -19,6 +19,7 @@ for (const folder of commandFolders) {
 	const commandFiles = fs.readdirSync(commandsPath).filter((file) => file.endsWith('.js'));
 	// Grab the SlashCommandBuilder#toJSON() output of each command's data for deployment
 	for (const file of commandFiles) {
+		console.log('./commands/' + folder + '/' + file)
 		const filePath = url.pathToFileURL('./commands/' + folder + '/' + file);
 		const command = await import(filePath);
 		
@@ -32,6 +33,7 @@ for (const folder of commandFolders) {
 
 // Construct and prepare an instance of the REST module
 const rest = new dc.REST().setToken(config.token);
+
 
 // and deploy your commands!
 (async () => {

@@ -1,10 +1,14 @@
+console.log("Starting...")
 import * as fs from 'node:fs'
 import * as path from 'node:path'
+import * as url from 'node:url'
 import * as dc from 'discord.js'
-import * as config from './config.json' with { type: 'json' }
+import * as TTT from './TTTLib.js'
+
+const config = await TTT.readData("./config.json")
 
 // Create a new client instance
-const client = new dc.Client({intents: [GatewayIntentBits.Guilds]});
+const client = new dc.Client({intents: [dc.GatewayIntentBits.Guilds]});
 
 // When the client is ready, run this code (only once).
 // The distinction between `client: Client<boolean>` and `readyClient: Client<true>` is important for TypeScript developers.
@@ -15,14 +19,16 @@ client.once(dc.Events.ClientReady, (readyClient) => {
 
 client.commands = new dc.Collection();
 
-const foldersPath = path.join(__dirname, 'commands');
+const foldersPath = url.pathToFileURL(path.join(import.meta.dirname, 'commands'));
 const commandFolders = fs.readdirSync(foldersPath);
+
 for (const folder of commandFolders) {
-	const commandsPath = path.join(foldersPath, folder);
+	const commandsPath = url.pathToFileURL('./commands/' + folder);
 	const commandFiles = fs.readdirSync(commandsPath).filter((file) => file.endsWith('.js'));
 	for (const file of commandFiles) {
-		const filePath = path.join(commandsPath, file);
-		const command = require(filePath);
+		console.log('./commands/' + folder + '/' + file)
+		const filePath = url.pathToFileURL('./commands/' + folder + '/' + file);
+		const command = await import(filePath);
 		// Set a new item in the Collection with the key as the command name and the value as the exported module
 		if ('data' in command && 'execute' in command) {
 			client.commands.set(command.data.name, command);
