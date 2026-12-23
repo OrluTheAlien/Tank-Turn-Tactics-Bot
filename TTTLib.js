@@ -16,8 +16,9 @@ export function checkRange(centerX, centerY, checkX, checkY, radius, checkLOS) {
     let dx = centerX - checkX,
         dy = centerY - checkY;
 
-    distance = Math.sqrt(dx*dx + dy*dy);
-    return distance <= radius, checkLOS;
+    let distance = Math.sqrt(dx*dx + dy*dy);
+    let inside = distance <= radius
+    return inside
 }
 
 /**
@@ -96,6 +97,11 @@ export async function updBoard(auth, spreadsheetId, data) {
     })
 }
 
+/**
+ * Returns the id of target and their index
+ * @param {emoji} target 
+ * @returns 
+ */
 export async function getId(target) {
     let player = null
     let index = null
