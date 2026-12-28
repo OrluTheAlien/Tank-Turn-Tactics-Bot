@@ -17,7 +17,7 @@ export async function execute(interaction) {
     // Get metadata about spreadsheet
     const spreadsheetId = "1j0YMeNDa-cIdd4QWIDdeCcgYQZvBzmm2-oU_MQJCcyo";
 
-    const playerPositions = TTT.getPlayerPositions()
+    const playerPositions = await TTT.getPlayerPositions()
 
     if (playerData.AP >= 1){
         if (dir == "UP" && (playerData.Y - 1) >= 0 && !playerPositions.includes([playerData.Y - 1, playerData.X])) {

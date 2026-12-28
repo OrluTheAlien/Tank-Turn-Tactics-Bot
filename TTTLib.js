@@ -21,43 +21,58 @@ const googleSheets = google.sheets({version: "v4", auth: client})
  * @param {integer} radius  
  * */ 
 export function checkRange(centerX, centerY, checkX, checkY, radius) {
-    let dx = centerX - checkX,
-        dy = centerY - checkY;
+    let inside = false
 
-    let distance = Math.sqrt(dx*dx + dy*dy);
-    let inside = distance <= radius
-    let checkPositions = []
+    if (!gameData.obstaclePos.some(([x, y])=> x===checkX && y===checkY)) {
+        let dx = centerX - checkX,
+            dy = centerY - checkY;
 
-    if (inside && !gameData.obstaclePos.includes([checkY, checkX])) {
-        for (let x = 0; x < Math.abs(dx); x += 0.1) {
-            let slope = dy / dx
-            //console.log(checkX + ", " + checkY)
-            //console.log(slope)
+        let distance = Math.sqrt(dx*dx + dy*dy);
+        inside = distance <= radius
+        let checkPositions = []
 
-            let calcX = Math.floor(checkX + x)
-            let calcY = Math.floor(slope * x + checkY)
+        if (inside) {
+            for (let x = 0; x < Math.abs(dx); x += 0.1) {
+                let slope = dy / dx
+                //console.log(checkX + ", " + checkY)
+                //console.log(slope)
 
-            // Draw the line from the check to player, return coordinates in array
-            for (let i = 0; i < checkPositions.length; i++) {
-                if (!(checkPositions[i] == [calcX, calcY])) {
+                let calcX = Math.floor(checkX + x)
+                let calcY = Math.floor(slope * x + checkY)
+
+                // Draw the line from the check to player, return coordinates in array
+                
+                //!(checkPositions[i] == [calcX, calcY])
+                if (checkPositions.some(([x, y])=> x===calcX && y===calcY)) {
                     checkPositions.push([calcX, calcY])
+                    console.log("Pushed: " + [calcX, calcY])
+                    console.log(i)
+                    break;
+                }
+
+            }
+
+            // If there's an obstacle in the way, it's blocked
+            //.includes(checkPositions[i])
+            for (let i = 0; i < checkPositions.length; i++) {
+                console.log("Checking for obstacle at: " + checkPositions[i][0] + ", " + checkPositions[i][1])
+                if (gameData.obstaclePos.some(([x, y])=> x===checkPositions[i][0] && y===checkPositions[i][1])) {
+                    inside = false
+                    console.log("OBSTACLE FOUND")
+                }
+
+                else {
+                    console.log("No obstacle here")
                 }
             }
         }
 
-        // If there's a obstacle in the way, it's blocked
-        console.log(checkPositions)
-        for (let i = 0; i < checkPositions.length; i++) {
-            if (gameData.obstaclePos.includes(checkPositions[i])) {
-                inside = false
-            }
+        else {
+            inside = false
         }
     }
 
-    else {
-        inside = false
-    }
-
+    console.log(checkX + ", " + checkY + " within range: " + inside)
     return inside
 }
 
