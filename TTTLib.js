@@ -16,13 +16,12 @@ const client = await auth.getClient();
 const googleSheets = google.sheets({version: "v4", auth: client})
 
 /** 
- * Checks if (checkX, checkY) is within a circle of radius radius centered at (centerX, centerY). If checkLOS is true, it will check line of sight 
+ * Checks if (checkX, checkY) is within a circle of radius radius centered at (centerX, centerY)
  * @param {integer} centerX 
  * @param {integer} centerY 
  * @param {integer} checkX 
  * @param {integer} checkY
  * @param {integer} radius  
- * @param {boolean} checkLOS 
  * */ 
 export function checkRange(centerX, centerY, checkX, checkY, radius) {
     let dx = centerX - checkX,
