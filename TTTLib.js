@@ -23,7 +23,7 @@ const googleSheets = google.sheets({version: "v4", auth: client})
 export function checkRange(centerX, centerY, checkX, checkY, radius) {
     let inside = false
 
-    if (!gameData.obstaclePos.some(([x, y])=> x===checkX && y===checkY)) {
+    if (!gameData.obstaclePos.some(([y, x])=> x===checkX && y===checkY)) {
         let dx = centerX - checkX,
             dy = centerY - checkY;
 
@@ -34,22 +34,16 @@ export function checkRange(centerX, centerY, checkX, checkY, radius) {
         if (inside) {
             for (let x = 0; x < Math.abs(dx); x += 0.1) {
                 let slope = dy / dx
-                //console.log(checkX + ", " + checkY)
-                //console.log(slope)
-
+                
+                // Calculate the X and Y to check on the line towards the player
                 let calcX = Math.floor(checkX + x)
                 let calcY = Math.floor(slope * x + checkY)
 
                 // Draw the line from the check to player, return coordinates in array
-                
-                //!(checkPositions[i] == [calcX, calcY])
-                if (checkPositions.some(([x, y])=> x===calcX && y===calcY)) {
+                if (!checkPositions.some(([x, y])=> x===calcX && y===calcY)) {
                     checkPositions.push([calcX, calcY])
                     console.log("Pushed: " + [calcX, calcY])
-                    console.log(i)
-                    break;
                 }
-
             }
 
             // If there's an obstacle in the way, it's blocked
@@ -72,7 +66,11 @@ export function checkRange(centerX, centerY, checkX, checkY, radius) {
         }
     }
 
-    console.log(checkX + ", " + checkY + " within range: " + inside)
+    else {
+        console.log("That's an obstacle")
+    }
+
+    //console.log(checkX + ", " + checkY + " within range: " + inside)
     return inside
 }
 
