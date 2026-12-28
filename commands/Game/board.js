@@ -10,7 +10,7 @@ export async function execute(interaction) {
     for (let y = 0; y < boardState.values.length; y++) {
         for (let x = 0; x < boardState.values.length; x++) {
             if (boardState.values[y][x] == '') {
-                if (TTT.checkRange(playerData.X, playerData.Y, x, y, playerData.R, false)) {
+                if (TTT.checkRange(playerData.X, playerData.Y, x, y, playerData.R)) {
                     boardList += " **S** "
                 }
                 else {

@@ -14,7 +14,7 @@ export async function execute(interaction) {
 
     for (let y = 0; y <= 14; y++) {
         for (let x = 0; x <= 14; x++) {
-            if (TTT.checkRange(inputX - 1, inputY - 1, x, y, playerData.R, true)) {
+            if (TTT.checkRange(inputX - 1, inputY - 1, x, y, playerData.R)) {
                 // return tile (x, y)
                 if (boardstate.values[y][x] != "") {
                     inRange.push(boardstate.values[y][x])

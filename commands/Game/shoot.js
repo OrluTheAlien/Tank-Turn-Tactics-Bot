@@ -30,7 +30,7 @@ export async function execute(interaction) {
     
     const targetPlayerData = await TTT.readData(`./${targetPlayer}.json`)
 
-    if (TTT.checkRange(playerData.X, playerData.Y, targetPlayerData.X, targetPlayerData.Y, playerData.R, true) && playerData.AP > 0) {
+    if (TTT.checkRange(playerData.X, playerData.Y, targetPlayerData.X, targetPlayerData.Y, playerData.R) && playerData.AP > 0) {
         playerData.AP--;
         targetPlayerData.HP--;
 

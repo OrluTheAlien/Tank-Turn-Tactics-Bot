@@ -34,7 +34,7 @@ const config = TTT.readData('./config.json')
         
         const targetPlayerData = await TTT.readData(`./${targetPlayer}.json`)
 
-        if (TTT.checkRange(playerData.X, playerData.Y, targetPlayerData.X, targetPlayerData.Y, playerData.R, true) && playerData.AP >= inputAP && playerData.HP >= inputHP) {
+        if (TTT.checkRange(playerData.X, playerData.Y, targetPlayerData.X, targetPlayerData.Y, playerData.R) && playerData.AP >= inputAP && playerData.HP >= inputHP) {
             playerData.AP -= inputAP;
             targetPlayerData.AP += inputAP;
 

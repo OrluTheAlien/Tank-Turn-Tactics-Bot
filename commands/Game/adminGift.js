@@ -13,8 +13,8 @@ export async function execute(interaction) {
 
     await client.login(config.token)
     
-    targetPlayer = await TTT.getId(target)
-    
+    targetPlayer = await TTT.getId(interaction, target)
+
     const targetPlayerData = await TTT.readData(`./${targetPlayer}.json`)
 
     // Update player data
@@ -24,5 +24,5 @@ export async function execute(interaction) {
 
     // Reply to everyone
     TTT.send(`You have recieved a gift from the dead!\nHP: ${targetPlayerData.HP -= inputHP} -> ${targetPlayerData.HP += inputHP}\nAP: ${targetPlayerData.AP -= inputAP} -> ${targetPlayerData.AP += inputAP}`, client, targetPlayerData.ID)
-    TTT.reply(`The dead have given a gift to ${targetPlayer}!`, 64)
+    TTT.reply(interaction, `The dead have given a gift to ${targetPlayer}!`, 64)
 }

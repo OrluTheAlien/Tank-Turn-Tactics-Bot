@@ -1,7 +1,19 @@
-import { Client } from 'discord.js';
+import * as dc from 'discord.js';
 import * as fs from 'node:fs'
+import { google } from 'googleapis'
 
-const gameData = readData('./gamedata.json')
+const gameData = await readData('./gamedata.json')
+
+const auth = new google.auth.GoogleAuth({
+    keyFile: "googlecreds.json", 
+    scopes: "https://www.googleapis.com/auth/spreadsheets"
+});
+
+// Create client instance
+const client = await auth.getClient();
+
+ // Instance of Google Sheets API
+const googleSheets = google.sheets({version: "v4", auth: client})
 
 /** 
  * Checks if (checkX, checkY) is within a circle of radius radius centered at (centerX, centerY). If checkLOS is true, it will check line of sight 
@@ -12,12 +24,44 @@ const gameData = readData('./gamedata.json')
  * @param {integer} radius  
  * @param {boolean} checkLOS 
  * */ 
-export function checkRange(centerX, centerY, checkX, checkY, radius, checkLOS) {
+export function checkRange(centerX, centerY, checkX, checkY, radius) {
     let dx = centerX - checkX,
         dy = centerY - checkY;
 
     let distance = Math.sqrt(dx*dx + dy*dy);
     let inside = distance <= radius
+    let checkPositions = []
+
+    if (inside && !gameData.obstaclePos.includes([checkY, checkX])) {
+        for (let x = 0; x < Math.abs(dx); x += 0.1) {
+            let slope = dy / dx
+            //console.log(checkX + ", " + checkY)
+            //console.log(slope)
+
+            let calcX = Math.floor(checkX + x)
+            let calcY = Math.floor(slope * x + checkY)
+
+            // Draw the line from the check to player, return coordinates in array
+            for (let i = 0; i < checkPositions.length; i++) {
+                if (!(checkPositions[i] == [calcX, calcY])) {
+                    checkPositions.push([calcX, calcY])
+                }
+            }
+        }
+
+        // If there's a obstacle in the way, it's blocked
+        console.log(checkPositions)
+        for (let i = 0; i < checkPositions.length; i++) {
+            if (gameData.obstaclePos.includes(checkPositions[i])) {
+                inside = false
+            }
+        }
+    }
+
+    else {
+        inside = false
+    }
+
     return inside
 }
 
@@ -79,7 +123,7 @@ export async function send(content, client, id) {
  */
 export async function updBoard(auth, spreadsheetId, data) {
     // Update boardstate data
-    TTT.writeData(`boardstate.json`, data)
+    writeData(`boardstate.json`, data)
 
     // Clear row(s) on spreadsheet
     await googleSheets.spreadsheets.values.clear({
@@ -98,18 +142,17 @@ export async function updBoard(auth, spreadsheetId, data) {
 }
 
 /**
- * Returns the id of target and their index
+ * Returns the id of target
+ * @param {any} interaction 
  * @param {emoji} target 
  * @returns 
  */
-export async function getId(target) {
+export async function getId(interaction, target) {
     let player = null
-    let index = null
 
     for (let i = 0; i < gameData.emojis.length; i++) {
         if (gameData.emojis[i] == target) {
             player = gameData.players[i]
-            index = i;
         }
     }
 
@@ -118,5 +161,23 @@ export async function getId(target) {
         throw new Error("404: targetPlayer does not exist");
     }
 
-    return player, index
+    console.log(player)
+
+    return player
+}
+
+/**
+ * Gets all player positions
+ * @returns Array
+ */
+export async function getPlayerPositions() {
+    let positions = []
+
+    for (let i = 0; i < gameData.players.length; i++) {
+        let playerData = await readData(`./${gameData.players[i]}.json`)
+
+        positions.push([playerData.Y, playerData.X])
+    }
+
+    return positions
 }

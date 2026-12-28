@@ -9,7 +9,7 @@ export async function execute(interaction) {
 
     const playerData = await TTT.readData(`./${interaction.user.username.toString()}.json`)
 
-    const auth = new google.auth.GoogleAuth({
+    const auth = new google.Auth.GoogleAuth({
         keyFile: "googlecreds.json", 
         scopes: "https://www.googleapis.com/auth/spreadsheets"
     });
@@ -17,8 +17,10 @@ export async function execute(interaction) {
     // Get metadata about spreadsheet
     const spreadsheetId = "1j0YMeNDa-cIdd4QWIDdeCcgYQZvBzmm2-oU_MQJCcyo";
 
+    const playerPositions = TTT.getPlayerPositions()
+
     if (playerData.AP >= 1){
-        if (dir == "UP" && (playerData.Y - 1) >= 0) {
+        if (dir == "UP" && (playerData.Y - 1) >= 0 && !playerPositions.includes([playerData.Y - 1, playerData.X])) {
             boardstate.values[playerData.Y][playerData.X] = "";
             playerData.Y--;
             playerData.AP--;
