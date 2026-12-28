@@ -1,4 +1,3 @@
-import * as dc from 'discord.js';
 import * as fs from 'node:fs'
 import { google } from 'googleapis'
 
@@ -9,14 +8,12 @@ const auth = new google.auth.GoogleAuth({
     scopes: "https://www.googleapis.com/auth/spreadsheets"
 });
 
-// Create client instance
 const client = await auth.getClient();
 
- // Instance of Google Sheets API
 const googleSheets = google.sheets({version: "v4", auth: client})
 
 /** 
- * Checks if (checkX, checkY) is within a circle of radius radius centered at (centerX, centerY)
+ * Checks if (checkX, checkY) is within a circle of radius "radius" centered at (centerX, centerY)
  * @param {integer} centerX 
  * @param {integer} centerY 
  * @param {integer} checkX 
@@ -69,7 +66,7 @@ export function checkRange(centerX, centerY, checkX, checkY, radius) {
  * @param {string} id 
  */
 export async function readData(id) {
-    return JSON.parse(await fs.readFileSync(id, 'utf8', (err, data) => {
+    return JSON.parse(fs.readFileSync(id, 'utf8', (err, data) => {
         if (err) {
             console.error('Error reading file:', err);
             return;
@@ -105,7 +102,7 @@ export async function reply(interaction, content, flags) {
 /**
  * Send a message to id from client
  * @param {string} content 
- * @param {Client} client 
+ * @param {client} client 
  * @param {integer} id 
  */
 export async function send(content, client, id) {
@@ -131,7 +128,7 @@ export async function updBoard(auth, spreadsheetId, data) {
     })
 
     // Update the sheet
-    await googleSheets.spreadsheets.values.update({
+    googleSheets.spreadsheets.values.update({
         auth,
         spreadsheetId,
         range: "Game!A:O",
